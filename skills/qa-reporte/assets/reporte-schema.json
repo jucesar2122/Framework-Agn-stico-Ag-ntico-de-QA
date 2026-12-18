@@ -1,0 +1,242 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ReporteCalidadResumen",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "proyecto",
+    "version",
+    "fecha",
+    "dictamen_release",
+    "scorecard",
+    "metricas_ejecucion",
+    "conciliacion",
+    "defectos",
+    "listo_para_retro",
+    "campos_faltantes"
+  ],
+  "properties": {
+    "proyecto": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "minLength": 1 },
+    "fecha": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "dictamen_release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["veredicto", "regla_precedencia", "justificacion"],
+      "properties": {
+        "veredicto": {
+          "type": "string",
+          "enum": [
+            "APROBADO PARA RELEASE (GO)",
+            "BLOQUEADO (NO-GO)",
+            "APROBADO CON OBSERVACIONES"
+          ]
+        },
+        "regla_precedencia": {
+          "type": "integer",
+          "enum": [1, 2, 3],
+          "description": "Entero 1, 2 o 3. En el Markdown se escribe el mismo entero, no el texto 'Regla N'."
+        },
+        "justificacion": { "type": "string", "minLength": 1 }
+      }
+    },
+    "scorecard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ejecucion_alta_cumple",
+        "pass_rate_cumple",
+        "defectos_criticos_cumple",
+        "defectos_altos_cumple",
+        "flakiness_cumple",
+        "umbrales"
+      ],
+      "properties": {
+        "ejecucion_alta_cumple": { "type": "boolean" },
+        "pass_rate_cumple": { "type": "boolean" },
+        "defectos_criticos_cumple": {
+          "type": "boolean",
+          "description": "true si no hay ningun defecto con severidad Critica y estado Abierto. Equivale a responder No a la pregunta de existencia. Si (existen) = false."
+        },
+        "defectos_altos_cumple": {
+          "type": "boolean",
+          "description": "true si no hay ningun defecto con severidad Alta y estado Abierto. Equivale a responder No a la pregunta de existencia. Si (existen) = false."
+        },
+        "flakiness_cumple": { "type": "boolean" },
+        "umbrales": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pass_rate_min", "flakiness_max"],
+          "properties": {
+            "pass_rate_min": { "$ref": "#/definitions/umbral" },
+            "flakiness_max": { "$ref": "#/definitions/umbral" }
+          }
+        }
+      }
+    },
+    "metricas_ejecucion": {
+      "type": "object",
+      "additionalProperties": false,
+        "required": ["total_ejecutadas", "passed", "failed", "flaky", "skipped", "pass_rate", "flakiness_rate", "pruebas_alta_pedidas", "pruebas_alta_ejecutadas", "porcentaje_alta"],
+      "properties": {
+        "total_ejecutadas": { "type": "integer", "minimum": 0 },
+        "passed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "flaky": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 },
+        "pass_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Si total_ejecutadas es 0, pass_rate es 0. Si no, (passed / total_ejecutadas) * 100 sin redondear. pass_rate_cumple es true solo si pass_rate >= pass_rate_min. Esa pregunta no elige la regla: si pass_rate < 90, la Regla 1 gana aunque pass_rate >= pass_rate_min."
+        },
+        "flakiness_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Si total_ejecutadas es 0, flakiness_rate es 0. Si no, (flaky / total_ejecutadas) * 100 sin redondear. La Regla 3 usa flakiness_rate < flakiness_max. La Regla 2 usa flakiness_rate >= flakiness_max. La igualdad cae en la Regla 2."
+        },
+        "pruebas_alta_pedidas": { "type": "integer", "minimum": 0 },
+        "pruebas_alta_ejecutadas": { "type": "integer", "minimum": 0 },
+        "porcentaje_alta": {
+          "type": "number",
+          "minimum": 0,
+          "description": "0 si pruebas_alta_pedidas es 0. Si no, (pruebas_alta_ejecutadas / pruebas_alta_pedidas) * 100 sin redondear. ejecucion_alta_cumple es true solo si este valor es exactamente 100."
+        }
+      }
+    },
+    "conciliacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Pedidos = TC citados en las entradas. Reflejados = interseccion con los TC escritos en la seccion 3.2. Huerfanos = escritos que no estaban pedidos y no entran en M. N = M + X siempre. La cantidad de TC escritos es M + H.",
+      "required": [
+        "n_pedidos",
+        "m_reflejados",
+        "x_faltantes",
+        "huerfanos",
+        "ids_pedidos",
+        "ids_reflejados",
+        "ids_faltantes",
+        "ids_huerfanos"
+      ],
+      "properties": {
+        "n_pedidos": { "type": "integer", "minimum": 0 },
+        "m_reflejados": { "type": "integer", "minimum": 0 },
+        "x_faltantes": { "type": "integer", "minimum": 0 },
+        "huerfanos": { "type": "integer", "minimum": 0 },
+        "ids_pedidos": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^TC-\\d{3}$" }
+        },
+        "ids_reflejados": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^TC-\\d{3}$" }
+        },
+        "ids_faltantes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^TC-\\d{3}$" }
+        },
+        "ids_huerfanos": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^TC-\\d{3}$" }
+        }
+      }
+    },
+    "defectos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "severidad", "descripcion", "modulo", "causa", "estado"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^DEF-\\d{2}$" },
+          "severidad": {
+            "type": "string",
+            "enum": ["Crítica", "Alta", "Media", "Baja"]
+          },
+          "descripcion": { "type": "string" },
+          "modulo": { "type": "string" },
+          "causa": {
+            "type": "string",
+            "enum": [
+              "Error funcional de backend",
+              "Defecto de UI",
+              "Flakiness/Sincronización",
+              "Ambiente",
+              "No declarado"
+            ]
+          },
+          "estado": {
+            "type": "string",
+            "enum": ["Abierto", "Cerrado"],
+            "description": "Se copia del registro de ejecucion o del catalogo de defectos. Catalogo valido: Abierto y Cerrado. Solo Abierto cuenta como abierto. No se inventa."
+          }
+        }
+      }
+    },
+    "listo_para_retro": {
+      "type": "boolean",
+      "description": "true solo si el dictamen aplica una regla, el scorecard esta completo, cada defecto tiene estado, N = M + X, X = 0, huerfanos = 0 y campos_faltantes esta vacio. Si falla, false y no_listo_motivo."
+    },
+    "campos_faltantes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Nombres de campos ausentes. Incluye pruebas_alta_pedidas y pruebas_alta_ejecutadas cuando el registro no trae esos enteros ni una frase sobre el 100% de severidad Alta. Incluye pass_rate_min y flakiness_max cuando el Plan no los declara. Incluye estado cuando un defecto no trae Abierto ni Cerrado. Vacio si esos datos estaban."
+    },
+    "no_listo_motivo": { "type": "string", "minLength": 1 }
+  },
+  "definitions": {
+    "umbral": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origen", "registro"],
+      "properties": {
+        "valor": { "type": "number" },
+        "origen": { "type": "string", "enum": ["plan", "no_declarado"] },
+        "registro": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "origen": { "const": "plan" } },
+            "required": ["origen"]
+          },
+          "then": {
+            "required": ["valor"],
+            "properties": { "registro": { "pattern": "^Declarado en el Plan: .+" } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "origen": { "const": "no_declarado" } },
+            "required": ["origen"]
+          },
+          "then": {
+            "properties": {
+              "registro": { "const": "No declarado" },
+              "valor": false
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "listo_para_retro": { "const": false } },
+        "required": ["listo_para_retro"]
+      },
+      "then": { "required": ["no_listo_motivo"] },
+      "else": {
+        "not": { "required": ["no_listo_motivo"] },
+        "properties": { "campos_faltantes": { "maxItems": 0 } }
+      }
+    }
+  ]
+}

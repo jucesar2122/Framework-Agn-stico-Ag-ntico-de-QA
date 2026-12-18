@@ -1,0 +1,15 @@
+# Temporales de trabajo local. No forman parte del framework.
+_check_patches.py
+__pycache__/
+*.py[cod]
+.env
+.env.*
+Thumbs.db
+desktop.ini
+*.tmp
+*.log
+
+# Historial local de evaluación y salidas de corridas. No van al repositorio.
+framework-assessment/_archive/
+framework-assessment/*_*
+skills/*-workspace/

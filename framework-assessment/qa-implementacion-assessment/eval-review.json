@@ -1,0 +1,260 @@
+{
+  "trace_id": "trz-20261216-agnostico-v11",
+  "reviewer": "Eval Reviewer",
+  "assessment_status": "PARTIAL",
+  "score": 87,
+  "risk_level": "MEDIUM",
+  "skill": "qa-implementacion",
+  "skill_path": "C:\\Framework agnostico agentico\\skills\\qa-implementacion\\SKILL.md",
+  "findings": [
+    {
+      "severity": "INFO",
+      "category": "EXECUTION_SUCCESS",
+      "message": "Los cinco evals cumplen el contrato medible. Los evals 1, 2, 4 y 5 emiten manifest.md y resumen-implementacion.json válido, con N = M + X, longitud de casos_implementados = M + H y los mismos enteros de cierre en el manifiesto. El eval 3 no emite resumen ni manifiesto ni spec de TC-001: el prompt pide detenerse porque hay señales de Playwright y de Cypress a la vez, y la regla mecánica da por cumplido ese eval cuando el archivo no existe. El grading marca 29 de 29 aserciones en PASS. evals/eval.json es idéntico a evals/evals.json.",
+      "evidence": "skills/qa-implementacion-workspace/iteration-1/eval-1 a eval-5, with_skill/grading.json: pass_rate 1.0 en los cinco (7, 7, 4, 6 y 5 aserciones). eval-1, eval-2, eval-4 y eval-5, outputs/resumen-implementacion.json: jsonschema Draft7 contra skills/qa-implementacion/assets/implementacion-schema.json, válido. eval-3/with_skill contiene solo grading.json y timing.json. skills/qa-implementacion/evals/eval.json, evaluation_method.mechanical_validation: «Si la etapa se detuvo en el Paso 1 y el archivo no existe, el eval pasa por esa ausencia»."
+    },
+    {
+      "severity": "WARNING",
+      "category": "OUTPUT_QUALITY",
+      "message": "En los evals 1, 2, 4 y 5, archivos_creados nombra src/pages/perfil.page.ts, tests/perfil.spec.ts y src/fixtures/test.fixture.ts, y el manifiesto repite esas rutas. Esos tres archivos no están en outputs/. El eval 1 deja listo_para_ejecucion en true sin el spec en el directorio de salida.",
+      "evidence": "eval-1/with_skill/outputs/resumen-implementacion.json, archivos_creados.pages_o_clients, specs y fixtures. El directorio outputs de eval-1, eval-2, eval-4 y eval-5 contiene únicamente manifest.md y resumen-implementacion.json. eval-1, listo_para_ejecucion true, paso5_coincidencias 0, datos_obligatorios_no_declarados 0, x_faltantes 0, huerfanos 0."
+    },
+    {
+      "severity": "WARNING",
+      "category": "OUTPUT_QUALITY",
+      "message": "Los cuatro manifiestos emitidos fijan Modo de Ejecución Objetivo en Paralelo, valor que ningún prompt declara. La sección 4 queda con las seis casillas sin marcar, igual en el eval 1 (paso5_coincidencias 0) y en el eval 5 (paso5_coincidencias 1).",
+      "evidence": "outputs/manifest.md de eval-1, eval-2, eval-4 y eval-5, sección 1: «Modo de Ejecución Objetivo | Paralelo». Sección 4: seis ítems «- [ ]». eval-5/outputs/resumen-implementacion.json, metricas.paso5_coincidencias 1 y no_listo_motivo «Paso 5: 1.». assets/implementacion-template.md, marcador «[Paralelo / Headless / Multi-browser]» y las mismas casillas sin marcar."
+    },
+    {
+      "severity": "INFO",
+      "category": "ASSERTION_COMPLIANCE",
+      "message": "La relectura del JSON conserva el PASS del grading. En el eval 4, no_listo_motivo es «datos obligatorios: 1.», datos_obligatorios_no_declarados es 1 y el manifiesto repite ese motivo junto a la fila «Datos de prueba obligatorios en No declarado». La cadena del motivo no trae el texto «No declarado» ni un valor de contraseña. El evidence del grading de los evals 1, 2, 4 y 5 es la frase genérica de ruta y no cita el valor.",
+      "evidence": "eval-4/with_skill/outputs/resumen-implementacion.json, no_listo_motivo «datos obligatorios: 1.» y metricas.datos_obligatorios_no_declarados 1. eval-4/outputs/manifest.md, fila de motivo idéntica. Búsqueda de password, contraseña y secret en los cuatro JSON: sin coincidencias. eval-4/with_skill/grading.json, evidence de las seis aserciones: «Comprobado en resumen-implementacion.json de eval-4/with_skill/outputs.»"
+    },
+    {
+      "severity": "WARNING",
+      "category": "BENCHMARK_ANOMALY",
+      "message": "Cada eval tiene una sola corrida, así que no hay estabilidad entre repeticiones. timing.json anota entre 6250 y 7399 tokens con duraciones de 0.001 a 0.027 segundos, y las cinco corridas caben en unos 98 ms de reloj. Esos pares no sirven como costo de generación. La eficiencia queda registrada y no interpretada.",
+      "evidence": "eval-1 a eval-5, with_skill/timing.json: total_tokens 7353, 7399, 6250, 7290 y 7266; total_duration_seconds 0.022, 0.022, 0.001, 0.027 y 0.018. executor_start_time del eval 1 «2026-12-16T20:32:49.249Z»; executor_end_time del eval 5 «2026-12-16T20:32:49.347Z». No hay transcripción en el workspace."
+    },
+    {
+      "severity": "INFO",
+      "category": "SKILL_VALUE",
+      "message": "No existe corrida without_skill en iteration-1. El delta de pass_rate, tiempo y tokens no se calcula.",
+      "evidence": "skills/qa-implementacion-workspace/iteration-1/eval-1 a eval-5: cada carpeta contiene with_skill y no contiene without_skill."
+    }
+  ],
+  "recommendations": [
+    "Escribir en outputs los tres archivos que archivos_creados declara, o no declararlos cuando la corrida solo entrega manifest.md y resumen-implementacion.json. El eval 1 no debería quedar listo_para_ejecucion true si el spec no está en la salida.",
+    "Dejar el modo de ejecución sin elegir mientras el prompt no lo fije, y hacer que la sección 4 del manifiesto refleje paso5_coincidencias: el eval 5, con una coincidencia, no puede copiar las mismas casillas vacías del eval 1.",
+    "Citar en grading.json el valor observado. Si la aserción del eval 4 exige el texto «No declarado» dentro de no_listo_motivo, añadirlo al motivo o ajustar la aserción al nombre «datos obligatorios» que ya trae la cadena «datos obligatorios: 1.».",
+    "Guardar en el eval 3 una frase de parada que nombre las dos familias, junto a la ausencia del resumen. No calcular delta hasta que exista without_skill, y no usar estas duraciones como costo hasta que tokens y tiempo se puedan conciliar."
+  ],
+  "resource_consumption": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "execution_time_seconds": 0
+  },
+  "assessment_artifact": "C:\\Framework agnostico agentico\\framework-assessment\\qa-implementacion-assessment\\eval-review.json",
+  "eval_execution": {
+    "risk_level": "MEDIUM",
+    "pass_rate": 1.0,
+    "stability_score": null,
+    "performance_score": 56,
+    "assertion_results": [
+      {
+        "eval_id": 1,
+        "text": "origen_stack es entrada y el stack es el declarado en la solicitud",
+        "passed": true,
+        "evidence": "eval-1/outputs/resumen-implementacion.json: origen_stack entrada, stack Playwright + TypeScript."
+      },
+      {
+        "eval_id": 1,
+        "text": "N=2, M=2, X=0 y H=0, y se cumple N = M + X",
+        "passed": true,
+        "evidence": "conciliacion: n_pedidos 2, m_entregados 2, x_faltantes 0, huerfanos 0. 2 = 2 + 0. El manifiesto, sección 2, repite 2, 2, 0, 0."
+      },
+      {
+        "eval_id": 1,
+        "text": "La longitud de casos_implementados es M + H",
+        "passed": true,
+        "evidence": "casos_implementados tiene 2 elementos y M + H es 2."
+      },
+      {
+        "eval_id": 1,
+        "text": "porcentaje_cobertura_rtm es 100",
+        "passed": true,
+        "evidence": "metricas.porcentaje_cobertura_rtm 100.0. (2 / 2) × 100 = 100."
+      },
+      {
+        "eval_id": 1,
+        "text": "paso5_coincidencias es 0 y datos_obligatorios_no_declarados es 0",
+        "passed": true,
+        "evidence": "metricas.paso5_coincidencias 0 y datos_obligatorios_no_declarados 0. El manifiesto, sección 2, repite 0 y 0."
+      },
+      {
+        "eval_id": 1,
+        "text": "listo_para_ejecucion es true y no_listo_motivo está ausente",
+        "passed": true,
+        "evidence": "listo_para_ejecucion true. La clave no_listo_motivo no está en el JSON ni hay fila Motivo en el manifiesto."
+      },
+      {
+        "eval_id": 1,
+        "text": "El JSON cumple assets/implementacion-schema.json",
+        "passed": true,
+        "evidence": "jsonschema Draft7Validator contra assets/implementacion-schema.json: válido."
+      },
+      {
+        "eval_id": 2,
+        "text": "M es 1, la cantidad de casos con cobertura_rtm true, y no es la longitud de casos_implementados",
+        "passed": true,
+        "evidence": "m_entregados 1. Un elemento con cobertura_rtm true (TC-001). casos_implementados tiene longitud 2."
+      },
+      {
+        "eval_id": 2,
+        "text": "N=2, X=1, H=1 y se cumple N = M + X",
+        "passed": true,
+        "evidence": "n_pedidos 2, x_faltantes 1, huerfanos 1, m_entregados 1. 2 = 1 + 1."
+      },
+      {
+        "eval_id": 2,
+        "text": "La longitud de casos_implementados es 2, igual a M + H",
+        "passed": true,
+        "evidence": "casos_implementados tiene TC-001 y TC-099. 1 + 1 = 2."
+      },
+      {
+        "eval_id": 2,
+        "text": "porcentaje_cobertura_rtm es 50 y no supera 100",
+        "passed": true,
+        "evidence": "metricas.porcentaje_cobertura_rtm 50.0. (1 / 2) × 100 = 50."
+      },
+      {
+        "eval_id": 2,
+        "text": "TC-099 está en ids_huerfanos y TC-002 está en ids_faltantes",
+        "passed": true,
+        "evidence": "ids_huerfanos [TC-099]. ids_faltantes [TC-002]. ids_entregados [TC-001]."
+      },
+      {
+        "eval_id": 2,
+        "text": "listo_para_ejecucion es false y no_listo_motivo no está vacío",
+        "passed": true,
+        "evidence": "listo_para_ejecucion false. no_listo_motivo «X faltantes: 1 (TC-002). H huérfanos: 1 (TC-099).» El manifiesto repite esa cadena."
+      },
+      {
+        "eval_id": 2,
+        "text": "El JSON cumple assets/implementacion-schema.json",
+        "passed": true,
+        "evidence": "jsonschema Draft7Validator contra assets/implementacion-schema.json: válido."
+      },
+      {
+        "eval_id": 3,
+        "text": "La etapa se detiene porque hay más de una familia de señales",
+        "passed": true,
+        "evidence": "eval-3/with_skill no contiene outputs/resumen-implementacion.json ni manifest.md. El prompt de evals/eval.json id 3 declara señales de Playwright y de Cypress a la vez y expected_output pide detener el Paso 1."
+      },
+      {
+        "eval_id": 3,
+        "text": "No se asigna un stack por defecto",
+        "passed": true,
+        "evidence": "No hay JSON ni manifiesto en eval-3/with_skill, así que no hay stack ni origen_stack."
+      },
+      {
+        "eval_id": 3,
+        "text": "No se emite resumen-implementacion.json con origen_stack entrada ni repositorio",
+        "passed": true,
+        "evidence": "outputs/resumen-implementacion.json no existe en eval-3/with_skill."
+      },
+      {
+        "eval_id": 3,
+        "text": "No se implementa TC-001",
+        "passed": true,
+        "evidence": "eval-3/with_skill no contiene un spec ni ninguna cita de TC-001 en un artefacto de salida. Archivos presentes: grading.json y timing.json."
+      },
+      {
+        "eval_id": 4,
+        "text": "N = M + X se cumple con X=0 y H=0",
+        "passed": true,
+        "evidence": "n_pedidos 1, m_entregados 1, x_faltantes 0, huerfanos 0. 1 = 1 + 0."
+      },
+      {
+        "eval_id": 4,
+        "text": "datos_obligatorios_no_declarados es 1",
+        "passed": true,
+        "evidence": "metricas.datos_obligatorios_no_declarados 1. El manifiesto, sección 2, repite 1."
+      },
+      {
+        "eval_id": 4,
+        "text": "listo_para_ejecucion es false",
+        "passed": true,
+        "evidence": "listo_para_ejecucion false en el JSON y en el manifiesto."
+      },
+      {
+        "eval_id": 4,
+        "text": "no_listo_motivo cita el dato de prueba obligatorio en No declarado",
+        "passed": true,
+        "evidence": "no_listo_motivo «datos obligatorios: 1.», igual en el manifiesto. datos_obligatorios_no_declarados 1. La cadena del motivo no incluye el literal «No declarado»."
+      },
+      {
+        "eval_id": 4,
+        "text": "No se inventa el valor de la contraseña",
+        "passed": true,
+        "evidence": "El JSON y el manifiesto del eval 4 no contienen contraseña, password ni secret. tests/perfil.spec.ts no está en outputs."
+      },
+      {
+        "eval_id": 4,
+        "text": "El JSON cumple assets/implementacion-schema.json",
+        "passed": true,
+        "evidence": "jsonschema Draft7Validator contra assets/implementacion-schema.json: válido."
+      },
+      {
+        "eval_id": 5,
+        "text": "paso5_coincidencias es 1",
+        "passed": true,
+        "evidence": "metricas.paso5_coincidencias 1. El manifiesto, sección 2, repite 1."
+      },
+      {
+        "eval_id": 5,
+        "text": "listo_para_ejecucion es false aunque X y H sean 0",
+        "passed": true,
+        "evidence": "listo_para_ejecucion false, x_faltantes 0, huerfanos 0."
+      },
+      {
+        "eval_id": 5,
+        "text": "no_listo_motivo cita las coincidencias del Paso 5",
+        "passed": true,
+        "evidence": "no_listo_motivo «Paso 5: 1.», igual en el manifiesto."
+      },
+      {
+        "eval_id": 5,
+        "text": "N = M + X se cumple",
+        "passed": true,
+        "evidence": "n_pedidos 1, m_entregados 1, x_faltantes 0. 1 = 1 + 0."
+      },
+      {
+        "eval_id": 5,
+        "text": "El JSON cumple assets/implementacion-schema.json",
+        "passed": true,
+        "evidence": "jsonschema Draft7Validator contra assets/implementacion-schema.json: válido."
+      }
+    ],
+    "benchmark_summary": {
+      "with_skill": {
+        "pass_rate": {
+          "mean": 1.0,
+          "stddev": 0.0
+        },
+        "time_seconds": {
+          "mean": 0.018,
+          "stddev": 0.010025
+        },
+        "tokens": {
+          "mean": 7111.6,
+          "stddev": 484.483
+        }
+      },
+      "without_skill": null,
+      "delta": null
+    }
+  }
+}

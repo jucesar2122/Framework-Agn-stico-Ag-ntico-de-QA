@@ -1,0 +1,78 @@
+{
+  "trace_id": "trz-20261216-agnostico-v11",
+  "reviewer": "Instruction Reviewer",
+  "assessment_status": "PARTIAL",
+  "score": 80,
+  "risk_level": "MEDIUM",
+  "skill": "qa-reporte",
+  "skill_path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\SKILL.md",
+  "findings": [
+    {
+      "severity": "INFO",
+      "category": "INSTRUCTION_CONSISTENCY",
+      "message": "La parada del Paso 1 queda limitada a la paridad rota o al archivo de ejecución ausente. Un Plan presente sin pass_rate_min o flakiness_max no es esa parada y no se rellena con 95 ni con 2. El eval 4 espera ese contrato.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\SKILL.md",
+          "quote": "Un pass_rate_min o flakiness_max ausente en el Plan no detiene el Paso 1 y no se rellena con 95 ni con 2."
+        }
+      ]
+    },
+    {
+      "severity": "WARNING",
+      "category": "EXECUTION_DETERMINISM",
+      "message": "La causa usa el primer criterio de la lista. Las cuatro reglas de impacto no tienen ese orden. Pérdida de datos en un flujo secundario cumple a la vez Bloqueante / Crítico y Mayor / Alto. Si el flujo secundario tiene workaround, ninguna regla asigna severidad y el esquema igual exige el enum.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\SKILL.md",
+          "quote": "La severidad Crítica o Alta se asigna solo por impacto de negocio, con las cuatro reglas de arriba."
+        }
+      ]
+    },
+    {
+      "severity": "WARNING",
+      "category": "CONTRACT_MISMATCH",
+      "message": "Las reglas de oro y el Paso 6 exigen al menos un TC-XXX para listo_para_retro true. La description del esquema no lo exige: pide dictamen de una regla, scorecard, estado, N = M + X, X = 0, huérfanos = 0 y campos_faltantes vacío. Con listas vacías y campos vacíos el esquema acepta true y la skill exige false.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\assets\\reporte-schema.json",
+          "quote": "true solo si el dictamen aplica una regla, el scorecard esta completo, cada defecto tiene estado, N = M + X, X = 0, huerfanos = 0 y campos_faltantes esta vacio."
+        }
+      ]
+    },
+    {
+      "severity": "WARNING",
+      "category": "EVAL_ORACLE",
+      "message": "El eval 5 ahora exige el motivo con métricas, ausencia de TC-XXX y datos incompletos de severidad Alta, y campos_faltantes con los dos nombres. No exige porcentaje_alta 0, ni ejecucion_alta_cumple false, ni el veredicto. Un JSON con otro veredicto cumple las aserciones escritas.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\evals\\eval.json",
+          "quote": "no_listo_motivo dice que hay métricas de ejecución, que no hay ningún TC-XXX y que no hay datos completos de severidad Alta"
+        }
+      ]
+    },
+    {
+      "severity": "LOW",
+      "category": "OUTPUT_CONTRACT",
+      "message": "proyecto, version y fecha son obligatorios y ningún paso indica el campo de entrada del que salen. fecha solo valida con el patrón de calendario, así que No declarado no entra en ese campo.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\SKILL.md",
+          "quote": "python -c \"import json,jsonschema; s=json.load(open(r'assets/reporte-schema.json'"
+        }
+      ]
+    }
+  ],
+  "recommendations": [
+    "Ordenar las cuatro reglas de impacto como primer criterio, de mayor a menor, y fijar una sola severidad cuando el flujo secundario tiene workaround.",
+    "Hacer que el esquema rechace listo_para_retro true cuando no hay ningún TC-XXX.",
+    "En el eval 5, afirmar porcentaje_alta 0, ejecucion_alta_cumple false y el veredicto que fija el Paso 4."
+  ],
+  "resource_consumption": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "execution_time_seconds": 0
+  },
+  "assessment_artifact": "C:\\Framework agnostico agentico\\framework-assessment\\qa-reporte-assessment\\instruction-review.json"
+}

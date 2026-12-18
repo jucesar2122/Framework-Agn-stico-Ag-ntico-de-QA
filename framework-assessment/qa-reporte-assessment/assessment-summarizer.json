@@ -1,0 +1,44 @@
+{
+  "trace_id": "trz-20261216-agnostico-v11",
+  "skill": "qa-reporte",
+  "framework": "skill-quality-assurance-framework",
+  "aggregation_metadata": {
+    "aggregation_timestamp": "2026-12-16T21:54:12Z",
+    "aggregated_by": "assessment-summarizer",
+    "aggregation_status": "COMPLETED"
+  },
+  "design_quality": 79,
+  "execution_quality": 94,
+  "overall_quality": 86,
+  "overall_risk": "MEDIUM",
+  "final_recommendation": "APPROVED",
+  "reviewers": {
+    "intent": {
+      "status": "PARTIAL",
+      "score": 76,
+      "risk_level": "MEDIUM"
+    },
+    "instruction": {
+      "status": "PARTIAL",
+      "score": 80,
+      "risk_level": "MEDIUM"
+    },
+    "qa": {
+      "status": "PARTIAL",
+      "score": 82,
+      "risk_level": "MEDIUM"
+    },
+    "execution": {
+      "status": "PASS",
+      "score": 94,
+      "risk_level": "LOW"
+    }
+  },
+  "execution_pass_rate": 1.0,
+  "workflow_health": "PASS",
+  "notes": [
+    "Eval 4 regenerado: sin valor 95 ni 2, origen no_declarado, registro No declarado.",
+    "33/33 comprobaciones PASS. El fallo pendiente del eval 4 no se sostiene.",
+    "No hubo corrida without_skill."
+  ]
+}

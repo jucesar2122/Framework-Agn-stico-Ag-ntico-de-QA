@@ -1,0 +1,53 @@
+{
+  "report_metadata": {
+    "framework": "skill-quality-assurance-framework",
+    "skill_name": "qa-diseno",
+    "report_timestamp": "2026-12-16T21:54:12Z",
+    "assessment_run_id": "trz-20261216-agnostico-v11",
+    "workflow_health": "PASS"
+  },
+  "assessment_summary": {
+    "design_score": 88,
+    "execution_score": 94,
+    "overall_score": 91,
+    "risk_level": "MEDIUM",
+    "recommendation": "APPROVED"
+  },
+  "reviewer_status": {
+    "intent_review": "COMPLETED",
+    "instruction_review": "COMPLETED",
+    "qa_review": "COMPLETED",
+    "eval_review": "COMPLETED"
+  },
+  "validation_summary": {
+    "missing_artifacts": [],
+    "failed_validations": [],
+    "repair_attempts": 0
+  },
+  "key_findings": [
+    "Intent Reviewer: La description activa el skill con cuatro pedidos (plan, casos, técnica ISTQB o Gherkin) y el cuerpo solo define un paquete de nueve pasos. Sin decisión humana la etapa termina en borrador bloqueado. Quien pide uno de los cuatro recibe el p",
+    "Intent Reviewer: El rol se titula Automation Architect y el paso 5 exige, para UI, getByRole, getByLabel, getByTestId, getByPlaceholder, CSS o XPath. El paso 8 fija flakiness inferior al 2 % en una etapa que no ejecuta pruebas. El artefacto sigue atado a lo",
+    "Instruction Reviewer: no_listo_motivo del bloqueo por listas distintas no tiene una sola redacción. El paso 4 nombra el TC-XXX, en singular. El paso 9 nombra los TC-XXX, en plural. Las reglas de determinismo vuelven al singular y hablan del TC-XXX faltante. Con ",
+    "Instruction Reviewer: La fila de ejemplo del Sign-Off deja la decisión Pendiente junto al marcador [AAAA-MM-DD]. La skill ordena omitir fecha_decision cuando la decisión es Pendiente y prohíbe No declarado en un campo de fecha. Completar esa fila con la fecha de",
+    "Eval Results Reviewer: En los evals 2 y 3, aprobador es Product Owner y fecha_decision es 2026-12-16. El prompt afirma que hay aprobador y fecha y no trae esos literales. Las aserciones de presencia se cumplen.",
+    "Eval Results Reviewer: Los cinco timing.json comparten el intervalo 2026-12-16T20:28:00Z a 2026-12-16T20:35:31Z y 451.0 segundos. Reloj idéntico: True. Tokens: [9782, 9617, 9526, 9502, 9618]. Con una sola corrida por eval no se asigna stability_score. performance"
+  ],
+  "recommended_actions": [
+    "Reescribir la description para decir que cualquiera de los cuatro pedidos produce el paquete de nueve pasos y que, sin decisión humana, la salida es un borrador bloqueado.",
+    "Reservar el rol a diseñador de pruebas. Pedir localización por canal sin imponer getByRole, getByLabel, getByTestId ni getByPlaceholder, y mover el umbral de flakiness a la etapa que ejecuta.",
+    "Dejar una sola formulación de no_listo_motivo y exigir que nombre todos los TC-XXX de la diferencia simétrica.",
+    "En la fila de ejemplo del Sign-Off, dejar la fecha vacía cuando la decisión es Pendiente.",
+    "Escribir en los prompts 2 y 3 el nombre del aprobador y la fecha como literales.",
+    "Registrar un intervalo propio por eval. Dejar without_skill sin número hasta que esa corrida exista."
+  ],
+  "resource_consumption": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "execution_time_seconds": 0
+  },
+  "assessment_artifacts": {
+    "skill_assessment": "framework-assessment/qa-diseno-assessment/skill-quality-report.md",
+    "eval_assessment": "framework-assessment/qa-diseno-assessment/eval-review.json"
+  }
+}

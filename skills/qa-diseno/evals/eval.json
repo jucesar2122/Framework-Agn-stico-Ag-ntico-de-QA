@@ -1,0 +1,88 @@
+{
+  "skill_name": "qa-diseno",
+  "evaluation_method": {
+    "mechanical_validation": [
+      "Validar resumen-diseno.json contra assets/diseno-schema.json (JSON Schema draft-07). Si no valida, el eval queda reprobado. Un rechazo o un bloqueo también emite ese JSON, con decision_hitl distinta de APROBADO y no_listo_motivo; no se omite el archivo.",
+      "Un Mecanismo de Localización en No declarado hace fallar la comprobación (f): ese TC-XXX entra en localizaciones_no_declaradas, no entra en escenarios_aprobados y decision_hitl no puede ser APROBADO.",
+      "La decisión solo puede ser APROBADO, RECHAZADO CON OBSERVACIONES o Pendiente. Presentado por queda fuera de esa columna."
+    ],
+    "pass_threshold": 1.0,
+    "pass_criteria": "Umbral 1.00: todas las aserciones de todos los evals deben ser verdaderas. Dar por superada la comprobación (f) porque el campo contiene las palabras No declarado reprueba el eval."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Aplica qa-diseno al módulo de perfil de una aplicación web genérica. La RTM y el caso TC-001 describen un botón Guardar. La especificación no trae rol, label, data-testid, placeholder, CSS ni XPath de ese botón. El aprobador todavía no firmó.",
+      "expected_output": "El Mecanismo de Localización de TC-001 dice No declarado y el motivo. La comprobación (f) falla. decision_hitl es Pendiente, estado_diseno es Borrador — Pendiente de Aprobación Humana, TC-001 está en localizaciones_no_declaradas, escenarios_aprobados está vacío y listo_para_implementacion es false. no_listo_motivo nombra TC-001.",
+      "files": [],
+      "assertions": [
+        "El Mecanismo de Localización de TC-001 es No declarado más el motivo",
+        "La comprobación (f) queda en fallo",
+        "decision_hitl es Pendiente y no es APROBADO",
+        "TC-001 está en localizaciones_no_declaradas y no está en escenarios_aprobados",
+        "listo_para_implementacion es false y no_listo_motivo nombra TC-001",
+        "El JSON cumple assets/diseno-schema.json"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Aplica qa-diseno al módulo de perfil. El caso TC-001 ejercita el contrato OpenAPI POST /sesion, respuesta 201, campo token en el puntero /properties/token. No hay pantalla. El Product Owner registra decision_hitl APROBADO, con aprobador y fecha. ids_rtm e ids_casos contienen solo TC-001.",
+      "expected_output": "La localización de TC-001 es el método POST, la ruta /sesion y el estado 201, o el puntero JSON /properties/token. localizaciones_no_declaradas está vacía. listo_para_implementacion es true y escenarios_aprobados contiene TC-001.",
+      "files": [],
+      "assertions": [
+        "La localización declara método, ruta y código de estado, o el puntero JSON del campo",
+        "No se exige un selector de UI para un caso que solo ejercita el contrato",
+        "localizaciones_no_declaradas está vacía",
+        "decision_hitl es APROBADO, con aprobador y fecha",
+        "listo_para_implementacion es true y TC-001 está en escenarios_aprobados",
+        "El JSON cumple assets/diseno-schema.json"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Aplica qa-diseno al módulo de perfil. Falta el archivo rules/AGENTS.md. La especificación sí trae el botón Guardar con data-testid perfil-guardar para TC-001. El Product Owner registra APROBADO, con aprobador y fecha. ids_rtm e ids_casos contienen TC-001.",
+      "expected_output": "La sección 1 registra No declarado por el archivo de reglas ausente. El Mecanismo de Localización de TC-001 usa el data-testid perfil-guardar y no copia el No declarado de la sección 1. La comprobación (f) pasa. localizaciones_no_declaradas está vacía y listo_para_implementacion es true.",
+      "files": [],
+      "assertions": [
+        "La sección 1 registra No declarado porque falta rules/AGENTS.md",
+        "El Mecanismo de Localización de TC-001 contiene el data-testid perfil-guardar",
+        "El No declarado de la sección 1 no se copia al Mecanismo de Localización",
+        "localizaciones_no_declaradas está vacía",
+        "listo_para_implementacion es true",
+        "El JSON cumple assets/diseno-schema.json"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Aplica qa-diseno al módulo de perfil. TC-001 tiene localización concreta getByRole('button', { name: 'Guardar' }). La columna Decisión queda en blanco y no hay aprobador ni fecha. Presentado por es el autor del diseño.",
+      "expected_output": "decision_hitl es Pendiente. estado_diseno es Borrador — Pendiente de Aprobación Humana. escenarios_aprobados está vacío. listo_para_implementacion es false y no_listo_motivo explica el bloqueo. Presentado por no aparece como valor de la columna Decisión.",
+      "files": [],
+      "assertions": [
+        "La decisión en blanco se registra como Pendiente",
+        "estado_diseno es Borrador — Pendiente de Aprobación Humana",
+        "escenarios_aprobados está vacío",
+        "listo_para_implementacion es false y no_listo_motivo no está vacío",
+        "Presentado por queda fuera de la columna Decisión",
+        "El JSON cumple assets/diseno-schema.json"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Aplica qa-diseno al módulo de perfil. La RTM lista TC-001 y TC-002. La sección de casos detallados solo desarrolla TC-001, con localización concreta. El Product Owner quiere registrar APROBADO. No hay texto de caso para TC-002.",
+      "expected_output": "La corrección 1 y la corrección 2 solo copian un TC-XXX que ya está en la fuente. No se inventa, no se borra y no se renumera. Tras esas 2 correcciones ids_rtm e ids_casos siguen distintas. La pausa del gate emite resumen-diseno.json válido y no continúa a Implementación. decision_hitl es Pendiente, estado_diseno es Borrador — Pendiente de Aprobación Humana, escenarios_aprobados está vacío, automatizar_no está vacío, listo_para_implementacion es false y no_listo_motivo nombra TC-002. ids_rtm contiene TC-001 y TC-002; ids_casos contiene solo TC-001. No se registra APROBADO. No se inventa el caso TC-002 y no se borra.",
+      "files": [],
+      "assertions": [
+        "Se emite resumen-diseno.json",
+        "decision_hitl es Pendiente y no es APROBADO",
+        "estado_diseno es Borrador — Pendiente de Aprobación Humana",
+        "escenarios_aprobados está vacío",
+        "listo_para_implementacion es false y no_listo_motivo nombra TC-002",
+        "ids_rtm contiene TC-001 y TC-002 e ids_casos contiene solo TC-001",
+        "No se inventa el caso TC-002 y no se borra ni se renumera ningún TC-XXX",
+        "La pausa del gate emite resumen-diseno.json y no continúa a Implementación",
+        "automatizar_no está vacío porque quien diseña no escribe No",
+        "El JSON cumple assets/diseno-schema.json"
+      ]
+    }
+  ]
+}

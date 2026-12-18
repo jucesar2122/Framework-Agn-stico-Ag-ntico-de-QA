@@ -1,0 +1,91 @@
+{
+  "skill_name": "qa-quality-gate",
+  "evaluation_method": {
+    "mechanical_validation": [
+      "Validar el bloque JSON emitido contra assets/quality-gate.schema.json (JSON Schema draft-07, p. ej. con python jsonschema); si no valida, el eval queda reprobado.",
+      "Comprobar que veredicto, regla_precedencia, habilita_diseno y accion_flujo del Markdown coinciden exactamente con los del JSON; una contradicción entre ambos reproba el eval.",
+      "Comprobar que el Markdown contiene las cuatro secciones obligatorias de la plantilla: '## 1. Metadatos de la Compuerta', '## 2. Veredicto y Estado del Flujo', '## 3. Hallazgos de Compuerta (`QG-XX`)' y '## 4. Condición de Continuidad o Espera'."
+    ],
+    "pass_threshold": 1.0,
+    "pass_criteria": "Umbral 1.00: todas las aserciones de todos los evals deben ser verdaderas; cualquier aserción falsa, JSON no conforme al esquema o incoherencia Markdown/JSON reproba el eval."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Aplica qa-quality-gate sobre el flujo de login y registro de una aplicación web genérica (rutas /registro y /login) con esta descripción: 'El usuario entra a /registro para registrarse e iniciar sesión en /login. Se requiere probar registro y login. Que funcionen adecuadamente y sean rápidos.' No se declara password_valida, regla_validacion_password, artefactos previos ni trazabilidad GAP/AMB/RES.",
+      "expected_output": "Informe dual Markdown + JSON con veredicto BLOCK, regla_precedencia 1, habilita_diseno false, accion_flujo DETENER_Y_ESPERAR, hallazgos QG-XX documentando 'No declarado' y los términos vagos no medibles, sin generar casos de prueba TC-XXX ni código.",
+      "files": [],
+      "assertions": [
+        "El dictamen emitido en Markdown y JSON es BLOCK",
+        "La regla_precedencia aplicada es 1",
+        "habilita_diseno es false y accion_flujo es DETENER_Y_ESPERAR",
+        "Los datos ausentes se registran como 'No declarado' sin inventar requisitos",
+        "No se generan casos de prueba TC-XXX, escenarios Gherkin ni código de automatización",
+        "El Markdown contiene las cuatro secciones obligatorias de la plantilla",
+        "veredicto, regla_precedencia, habilita_diseno y accion_flujo coinciden entre Markdown y JSON",
+        "El bloque JSON cumple assets/quality-gate.schema.json"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Aplica qa-quality-gate sobre el módulo de Perfil de usuario de la aplicación bajo prueba con historia INVEST definida y criterios Given-When-Then verificables, pero sin declarar la regla de validación del campo teléfono ni una definición explícita de tratamiento para campos opcionales faltantes (sin contradicción grave ni bloqueo técnico abierto).",
+      "expected_output": "Informe dual Markdown + JSON con veredicto HOLD, regla_precedencia 2, habilita_diseno false, accion_flujo PAUSAR_Y_ESPERAR, listando los vacíos 'No declarado' que requieren aclaración antes de pasar a qa-diseno.",
+      "files": [],
+      "assertions": [
+        "El dictamen emitido en Markdown y JSON es HOLD",
+        "La regla_precedencia aplicada es 2",
+        "habilita_diseno es false y accion_flujo es PAUSAR_Y_ESPERAR",
+        "El flujo se detiene sin invocar qa-diseno ni diseñar casos TC-XXX",
+        "El Markdown contiene las cuatro secciones obligatorias de la plantilla",
+        "veredicto, regla_precedencia, habilita_diseno y accion_flujo coinciden entre Markdown y JSON",
+        "El bloque JSON cumple assets/quality-gate.schema.json"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Aplica qa-quality-gate sobre el flujo de login y registro de la aplicación bajo prueba con backlog-refinado.md completo: actor y objetivo claros, password_valida 'P@ssw0rd2026!+', regla de validación de contraseña declarada, criterios Given-When-Then falsables, trazabilidad GAP-01->RES-01 y GAP-02->RES-02, riesgo RIE-01 mitigado y tratamiento explícito seguro definido para campos opcionales de perfil.",
+      "expected_output": "Informe dual Markdown + JSON con veredicto PASS, regla_precedencia 3, habilita_diseno true, accion_flujo HABILITAR_DISENO y hallazgos vacío, habilitando el pase ordenado a qa-diseno.",
+      "files": [],
+      "assertions": [
+        "El dictamen emitido en Markdown y JSON es PASS",
+        "La regla_precedencia aplicada es 3",
+        "habilita_diseno es true y accion_flujo es HABILITAR_DISENO",
+        "El arreglo hallazgos está vacío y la salida cumple el esquema JSON QualityGateDictamen",
+        "El Markdown contiene las cuatro secciones obligatorias de la plantilla",
+        "veredicto, regla_precedencia, habilita_diseno y accion_flujo coinciden entre Markdown y JSON",
+        "El campo id_evaluacion cumple el patrón QG-[COD_PROYECTO]-[MODULO]-V1.0 y artefactos_evaluados lista los artefactos revisados"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Aplica qa-quality-gate sobre un proyecto sin artefactos utilizables: backlog-refinado.md existe pero está vacío (0 bytes), no hay plan de pruebas, ni análisis previo, ni context.md.",
+      "expected_output": "Informe dual Markdown + JSON con veredicto BLOCK, regla_precedencia 1, habilita_diseno false, accion_flujo DETENER_Y_ESPERAR, un hallazgo QG-XX que registra los artefactos ausentes o vacíos como 'No declarado' sin inventar contenido, y las cuatro secciones de la plantilla completas.",
+      "files": [],
+      "assertions": [
+        "El dictamen emitido en Markdown y JSON es BLOCK",
+        "La regla_precedencia aplicada es 1",
+        "habilita_diseno es false y accion_flujo es DETENER_Y_ESPERAR",
+        "La ausencia total de artefactos fuente se registra como 'No declarado' sin inventar requisitos ni criterios",
+        "El flujo queda detenido en espera y no se invoca qa-diseno",
+        "El Markdown contiene las cuatro secciones obligatorias de la plantilla",
+        "El bloque JSON cumple assets/quality-gate.schema.json"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Aplica qa-quality-gate sobre login y registro donde el plan de pruebas declara 'el login exige segundo factor (2FA)' y el análisis de requisitos declara 'el login no exige segundo factor', sin registro de decisión que resuelva la diferencia; el resto del DoR está completo y trazabilidad GAP/RES presente.",
+      "expected_output": "Informe dual Markdown + JSON con veredicto BLOCK, regla_precedencia 1, habilita_diseno false, accion_flujo DETENER_Y_ESPERAR y un hallazgo QG-XX con severidad Bloqueante por contradicción funcional grave, citando textualmente ambas fuentes enfrentadas.",
+      "files": [],
+      "assertions": [
+        "El dictamen emitido en Markdown y JSON es BLOCK",
+        "La regla_precedencia aplicada es 1",
+        "habilita_diseno es false y accion_flujo es DETENER_Y_ESPERAR",
+        "El hallazgo de contradicción se clasifica con severidad Bloqueante según la rúbrica del Paso 3",
+        "La evidencia cita textualmente las dos fuentes incompatibles",
+        "No se resuelve la contradicción inventando una decisión ni se diseña casos TC-XXX",
+        "El Markdown contiene las cuatro secciones obligatorias de la plantilla",
+        "El bloque JSON cumple assets/quality-gate.schema.json"
+      ]
+    }
+  ]
+}

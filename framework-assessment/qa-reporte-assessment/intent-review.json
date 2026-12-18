@@ -1,0 +1,111 @@
+{
+  "trace_id": "trz-20261216-agnostico-v11",
+  "reviewer": "Intent Reviewer",
+  "assessment_status": "PARTIAL",
+  "score": 76,
+  "risk_level": "MEDIUM",
+  "skill": "qa-reporte",
+  "skill_path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\SKILL.md",
+  "findings": [
+    {
+      "severity": "INFO",
+      "category": "verifiability",
+      "message": "Hay una sola conducta cuando el Plan no trae pass_rate_min o flakiness_max: no se detiene el Paso 1, no se escriben 95 ni 2, origen queda no_declarado, registro es exactamente No declarado y valor no se escribe. El guardrail 4, las entradas y el Paso 1 dicen lo mismo. La Regla 1 no usa esos umbrales.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\SKILL.md",
+          "quote": "Si el Plan no trae pass_rate_min o flakiness_max, no se detiene la etapa y no se escriben 95 ni 2."
+        }
+      ]
+    },
+    {
+      "severity": "INFO",
+      "category": "completeness",
+      "message": "estado se copia del registro o del catálogo. El catálogo es Abierto y Cerrado. Si el registro no trae uno de esos dos literales, el defecto no entra en defectos y campos_faltantes incluye estado. Solo Abierto cuenta como abierto.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\SKILL.md",
+          "quote": "estado se copia del registro de ejecución o del catálogo de defectos."
+        }
+      ]
+    },
+    {
+      "severity": "WARNING",
+      "category": "completeness",
+      "message": "No queda fijado qué elemento de la ejecución se convierte en un DEF-NN. El Paso 2 normaliza cada defecto y clasifica los fallos, y la entrada 3 es un catálogo opcional. No se dice si cada fallo genera un defecto ni cómo se fusiona el catálogo.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\SKILL.md",
+          "quote": "Normalizar cada defecto al ID canónico DEF-NN"
+        }
+      ]
+    },
+    {
+      "severity": "WARNING",
+      "category": "completeness",
+      "message": "La description promete análisis de cobertura y clasificación por severidad/tipo. En el cuerpo no hay métrica de cobertura. La clasificación operativa es severidad y causa. El dictamen tiene tres valores, entre ellos APROBADO CON OBSERVACIONES.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\SKILL.md",
+          "quote": "clasificación de defectos por severidad/tipo, análisis de cobertura y dictámenes"
+        }
+      ]
+    },
+    {
+      "severity": "WARNING",
+      "category": "clarity",
+      "message": "El Paso 1 exige Total = Passed + Failed + Flaky + Skipped. Las fórmulas usan total_ejecutadas, passed y flaky. El texto no iguala Total con total_ejecutadas ni dice si Skipped entra en el denominador.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\SKILL.md",
+          "quote": "Verificar la paridad matemática: Total = Passed + Failed + Flaky + Skipped."
+        }
+      ]
+    },
+    {
+      "severity": "WARNING",
+      "category": "verifiability",
+      "message": "La entrada de ejecución es el glob EXEC-*.md o resumen-ejecucion.json, sin regla de agregación si hay varios EXEC y sin precedencia si el Markdown y el JSON traen cifras distintas. Los criterios del Plan se atribuyen a qa-planificacion sin nombre de archivo ni claves.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\SKILL.md",
+          "quote": "Archivo EXEC-*.md o resumen-ejecucion.json"
+        }
+      ]
+    },
+    {
+      "severity": "WARNING",
+      "category": "verifiability",
+      "message": "TC-XXX no tiene patrón de reconocimiento. DEF-NN sí lo tiene (^DEF-\\d{2}$). Con la forma en X no se puede decidir de manera unívoca qué tokens cuentan como caso pedido.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\SKILL.md",
+          "quote": "Pedidos = TC-XXX distintos citados"
+        }
+      ]
+    },
+    {
+      "severity": "WARNING",
+      "category": "verifiability",
+      "message": "Si faltan los enteros de severidad Alta y el texto dice que se ejecutó o no el 100 %, el Paso 3 escribe 1 y 1, o 1 y 0. Esas frases no son literales. Se fabrican conteos que no estaban en el registro.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\SKILL.md",
+          "quote": "si no están y el texto dice que se ejecutó el 100% de la severidad Alta, ambos enteros son 1"
+        }
+      ]
+    }
+  ],
+  "recommendations": [
+    "Fijar la unidad de DEF-NN: un defecto por fallo, solo los IDs del catálogo, o una regla de fusión explícita.",
+    "Igualar por escrito Total y total_ejecutadas, y declarar si Skipped entra en el denominador.",
+    "Definir archivo y claves de pass_rate_min y flakiness_max, la agregación de varios EXEC-*.md y el patrón de TC-XXX."
+  ],
+  "resource_consumption": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "execution_time_seconds": 0
+  },
+  "assessment_artifact": "C:\\Framework agnostico agentico\\framework-assessment\\qa-reporte-assessment\\intent-review.json"
+}

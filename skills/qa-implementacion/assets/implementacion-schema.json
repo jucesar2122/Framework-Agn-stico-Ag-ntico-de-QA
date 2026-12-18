@@ -1,0 +1,225 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ImplementacionResumen",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "proyecto",
+    "modulo",
+    "fecha",
+    "stack",
+    "origen_stack",
+    "casos_implementados",
+    "archivos_creados",
+    "conciliacion",
+    "metricas",
+    "listo_para_ejecucion"
+  ],
+  "properties": {
+    "proyecto": {
+      "type": "string",
+      "minLength": 1
+    },
+    "modulo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fecha": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "stack": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stack efectivo. Solo puede salir de la entrada del ciclo o de una unica senal del repositorio (Paso 1). Nunca de un estandar corporativo asumido."
+    },
+    "origen_stack": {
+      "type": "string",
+      "enum": ["entrada", "repositorio"],
+      "description": "entrada: declarado en cycle.config.yaml o en la solicitud. repositorio: unica senal detectada en el Paso 1."
+    },
+    "casos_implementados": {
+      "type": "array",
+      "description": "Un elemento por caso escrito, entregado o huerfano. La longitud es M + H. Cada id_caso es unico. cobertura_rtm es true solo si id_caso esta en la RTM.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id_caso", "spec_file", "cobertura_rtm"],
+        "properties": {
+          "id_caso": {
+            "type": "string",
+            "pattern": "^TC-\\d{3}$"
+          },
+          "spec_file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cobertura_rtm": {
+            "type": "boolean",
+            "description": "true solo si id_caso esta en la RTM de entrada. Un false es un caso huerfano y impide cerrar la etapa."
+          }
+        }
+      }
+    },
+    "archivos_creados": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pages_o_clients", "specs", "fixtures"],
+      "properties": {
+        "pages_o_clients": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "specs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "fixtures": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "conciliacion": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Enteros. N = M + X siempre. La longitud de casos_implementados es M + H. M no incluye huerfanos. listo_para_ejecucion es true solo si x_faltantes, huerfanos, paso5_coincidencias y datos_obligatorios_no_declarados son 0 a la vez. X = 0 implica N = M.",
+      "required": [
+        "n_pedidos",
+        "m_entregados",
+        "x_faltantes",
+        "huerfanos",
+        "ids_pedidos",
+        "ids_entregados",
+        "ids_faltantes",
+        "ids_huerfanos"
+      ],
+      "properties": {
+        "n_pedidos": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Cantidad de IDs distintos TC-XXX en la RTM de entrada. Igual a metricas.total_casos_disenados y a la longitud de ids_pedidos."
+        },
+        "m_entregados": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Entero. Elementos de casos_implementados con cobertura_rtm true. Igual a la longitud de ids_entregados y a total_casos_implementados. No es la longitud del arreglo, salvo cuando huerfanos es 0."
+        },
+        "x_faltantes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Entero N - M. Igual a la longitud de ids_faltantes. Es uno de los cuatro enteros que deben ser 0 a la vez para listo_para_ejecucion true."
+        },
+        "huerfanos": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Entero. Elementos con cobertura_rtm false. Igual a la longitud de ids_huerfanos. No entra en M ni en el porcentaje. Es uno de los cuatro enteros que deben ser 0 a la vez para listo_para_ejecucion true."
+        },
+        "ids_pedidos": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^TC-\\d{3}$" }
+        },
+        "ids_entregados": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^TC-\\d{3}$" }
+        },
+        "ids_faltantes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^TC-\\d{3}$" }
+        },
+        "ids_huerfanos": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^TC-\\d{3}$" }
+        }
+      }
+    },
+    "metricas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_casos_disenados",
+        "total_casos_implementados",
+        "porcentaje_cobertura_rtm",
+        "paso5_coincidencias",
+        "datos_obligatorios_no_declarados"
+      ],
+      "properties": {
+        "total_casos_disenados": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Igual a conciliacion.n_pedidos."
+        },
+        "total_casos_implementados": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Igual a conciliacion.m_entregados. No es la longitud de casos_implementados, salvo cuando huerfanos es 0."
+        },
+        "porcentaje_cobertura_rtm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "round_half_up((M / N) * 100, 2). M es total_casos_implementados y no supera N, asi que el resultado queda entre 0 y 100."
+        },
+        "paso5_coincidencias": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Lineas de rg que coinciden con al menos un patron, mas 1 si el type-check falla. Una linea con dos patrones cuenta 1. Es uno de los cuatro enteros que deben ser 0 a la vez para listo_para_ejecucion true."
+        },
+        "datos_obligatorios_no_declarados": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Datos de prueba obligatorios marcados No declarado. Es uno de los cuatro enteros que deben ser 0 a la vez para listo_para_ejecucion true."
+        }
+      }
+    },
+    "listo_para_ejecucion": {
+      "type": "boolean",
+      "description": "true solo si x_faltantes, huerfanos, paso5_coincidencias y datos_obligatorios_no_declarados son 0 a la vez. Si alguno es mayor que 0, el JSON se emite con false y no_listo_motivo."
+    },
+    "no_listo_motivo": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "listo_para_ejecucion": { "const": false } },
+        "required": ["listo_para_ejecucion"]
+      },
+      "then": {
+        "required": ["no_listo_motivo"]
+      },
+      "else": {
+        "not": { "required": ["no_listo_motivo"] }
+      }
+    },
+    {
+      "if": {
+        "properties": { "listo_para_ejecucion": { "const": true } },
+        "required": ["listo_para_ejecucion"]
+      },
+      "then": {
+        "properties": {
+          "conciliacion": {
+            "properties": {
+              "x_faltantes": { "const": 0 },
+              "huerfanos": { "const": 0 }
+            }
+          },
+          "metricas": {
+            "properties": {
+              "paso5_coincidencias": { "const": 0 },
+              "datos_obligatorios_no_declarados": { "const": 0 }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

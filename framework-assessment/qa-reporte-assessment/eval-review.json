@@ -1,0 +1,66 @@
+{
+  "trace_id": "trz-20261216-agnostico-v11",
+  "reviewer": "Eval Results Reviewer",
+  "assessment_status": "PASS",
+  "score": 94,
+  "risk_level": "LOW",
+  "skill": "qa-reporte",
+  "skill_path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\SKILL.md",
+  "findings": [
+    {
+      "severity": "INFO",
+      "category": "EXECUTION_SUCCESS",
+      "message": "Los cinco evals emiten reporte-calidad-release.md y resumen-reporte.json. Los cinco JSON validan contra assets/reporte-schema.json. Las 33 comprobaciones releídas contra eval.json quedan en PASS. El eval 4 ya no escribe 95 ni 2: origen no_declarado, registro No declarado y sin valor. El puntaje 94 reescala éxito 100, aserciones 100, calidad 90 y eficiencia 70 sobre 80.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte-workspace\\iteration-1\\eval-4\\with_skill\\outputs\\resumen-reporte.json",
+          "quote": "origen no_declarado, registro No declarado, sin valor; veredicto BLOQUEADO (NO-GO), regla 1"
+        }
+      ]
+    },
+    {
+      "severity": "INFO",
+      "category": "ASSERTION_COMPLIANCE",
+      "message": "La tasa es 1.0, igual al umbral 1.00. El fallo del eval 4 de la v10 no se sostiene. El eval 5 sigue cumpliendo el motivo de métricas, ausencia de TC-XXX y datos incompletos de severidad Alta.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\evals\\eval.json",
+          "quote": "Umbral 1.00"
+        }
+      ]
+    },
+    {
+      "severity": "WARNING",
+      "category": "OUTPUT_QUALITY",
+      "message": "El eval 4 deja pass_rate_cumple y flakiness_cumple en false porque el Plan no declara esos umbrales. La comparación no se da por cumplida ni por fallida. listo_para_retro queda en false y campos_faltantes nombra los dos umbrales. El Markdown de la sección 3.1 ya no muestra valor.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte-workspace\\iteration-1\\eval-4\\with_skill\\outputs\\resumen-reporte.json",
+          "quote": "campos_faltantes pass_rate_min y flakiness_max; listo_para_retro false"
+        }
+      ]
+    },
+    {
+      "severity": "INFO",
+      "category": "EVIDENCE_COVERAGE",
+      "message": "No hay corrida without_skill ni repetición por eval. No se calcula delta ni stability_score.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte-workspace\\iteration-1",
+          "quote": "sin carpeta without_skill"
+        }
+      ]
+    }
+  ],
+  "recommendations": [
+    "Conservar el eval 4 sin valor en los umbrales no declarados.",
+    "No imputar un delta contra without_skill: esa corrida no existe."
+  ],
+  "resource_consumption": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "execution_time_seconds": 0
+  },
+  "assessment_artifact": "C:\\Framework agnostico agentico\\framework-assessment\\qa-reporte-assessment\\eval-review.json"
+}

@@ -1,0 +1,98 @@
+{
+  "trace_id": "trz-20261215-agnostico-v4",
+  "reviewer": "QA Reviewer",
+  "assessment_status": "PARTIAL",
+  "score": 74,
+  "risk_level": "MEDIUM",
+  "findings": [
+    {
+      "severity": "WARNING",
+      "category": "CONTEXT_EFFICIENCY",
+      "message": "Duplicacion de contenido dentro de SKILL.md: el esquema JSON completo (lineas 211-312) y la plantilla Markdown completa (lineas 124-201) se replican inline pese a existir como assets, lo que incrementa el consumo de contexto en cada activacion sin anadir informacion nueva.",
+      "evidence": "SKILL.md tiene 313 lineas; el bloque JSON ocupa 102 lineas y el bloque de plantilla 78 lineas (180 lineas, ~58% del archivo). Verificacion por comparacion de contenido: la copia inline del esquema es JSON-igual a assets/plan-schema.json y la copia inline de la plantilla es textualmente identica a assets/plan-template.md (solo difieren fin de linea)."
+    },
+    {
+      "severity": "WARNING",
+      "category": "PROGRESSIVE_DISCLOSURE",
+      "message": "Los assets se declaran disponibles pero sin condicion de carga diferida; el material ya esta embebido en SKILL.md, por lo que el agente siempre carga ambas copias y nunca puede diferir la lectura.",
+      "evidence": "SKILL.md linea 121: 'El plan generado debe seguir rigurosamente la siguiente estructura (disponible en assets/plan-template.md)'; linea 208 declara el bloque JSON como copia identica del asset. No existe instruccion del tipo 'leer assets/... solo si ...'."
+    },
+    {
+      "severity": "WARNING",
+      "category": "OUTPUT_CONTRACT",
+      "message": "Falta una regla de precedencia para la plantilla Markdown: a diferencia del esquema, no se declara cual fuente prevalece ante una divergencia entre el bloque inline de SKILL.md y assets/plan-template.md, lo que deja la estructura de salida indeterminada en ese escenario.",
+      "evidence": "SKILL.md linea 208 define precedencia para el esquema ('ante cualquier divergencia prevalece assets/plan-schema.json'), mientras que la linea 121 solo dice 'disponible en assets/plan-template.md' sin declaracion de prevalencia equivalente."
+    },
+    {
+      "severity": "WARNING",
+      "category": "OUTPUT_CONTRACT_VALIDATION",
+      "message": "La restriccion 'No declarado' sobre flakiness_max no es verificable por el contrato: al admitir tipo string sin enum ni pattern, cualquier cadena arbitraria supera la validacion draft-07 (minimum/maximum no aplican a strings).",
+      "evidence": "assets/plan-schema.json lineas 191-196: 'flakiness_max' con 'type': ['number','string'], 'description' que exige 'No declarado' si no se declara, y 'minimum' 0 / 'maximum' 100 sin enumeracion de valores de texto admitidos. SKILL.md linea 114 exige superar esta validacion antes de entregar."
+    },
+    {
+      "severity": "WARNING",
+      "category": "TESTABILITY",
+      "message": "Las secciones 4 a 6 del Markdown se declaran validadas 'unicamente en el Markdown' pero no se define ningun procedimiento, instrument o criterio de validacion para ellas; la unica comprobacion ejecutable descrita es la concordancia numerica de las secciones 2.1, 2.2 y 3.",
+      "evidence": "SKILL.md linea 208: 'las secciones 4 a 6 se validan unicamente en el Markdown'. Linea 113 define comprobaciones solo para metricas.total_in_scope, total_out_of_scope, total_riesgos y riesgos_criticos; el Paso 6 (lineas 112-115) no añade ninguna otra verificacion del Markdown."
+    },
+    {
+      "severity": "WARNING",
+      "category": "INPUT_CONTRACT",
+      "message": "El cierre de etapa depende de un insumo externo (dictamen de qa-quality-gate) que no esta declarado en la lista de entradas del skill, lo que permite que un ejecutor lo invente, lo ignore o lo asuma sin fuente.",
+      "evidence": "SKILL.md linea 34 exige dictamen 'PASS' de 'qa-quality-gate' con 'habilita_diseno: true' para cerrar la etapa, mientras que la seccion 'Entradas del Skill' (lineas 35-41) solo lista documento de alcance/requisitos, calendario, recursos y restricciones."
+    },
+    {
+      "severity": "WARNING",
+      "category": "CONTRACT_CONSISTENCY",
+      "message": "Los criterios de salida difieren entre el Paso 5 y la plantilla de salida, usando ademas atributos distintos ('prioridad' frente a 'severidad') para el mismo umbral, lo que impide una medicion objetiva y reproducible unica.",
+      "evidence": "SKILL.md linea 103: '100% de los casos de prueba de prioridad Alta ejecutados'; linea 106: '100% de los riesgos categorizados como Criticos mitigados o con plan de contingencia aceptado'. Plantilla (SKILL.md lineas 184 y 187, identicas a assets/plan-template.md lineas 61 y 64): '100% de pruebas de severidad Alta ejecutadas' y '100% de riesgos Criticos con mitigacion verificada'."
+    },
+    {
+      "severity": "INFO",
+      "category": "HALLUCINATION_PREVENTION",
+      "message": "Fortaleza: mecanismos de prevencion de alucinacion explicitos y observables, con politica de ausencia de datos y cita de origen obligatoria.",
+      "evidence": "SKILL.md lineas 24-27 (guardrails 3 a 6: politica 'No declarado', citacion de seccion de origen, criterios no vagos, matriz de riesgo fija); linea 56 (fecha y version con formato); lineas 102 y 190 (nota de procedencia: los umbrales se miden en qa-ejecucion/qa-reporte, no en esta etapa); schema con 'fuente_cita' requerido (assets/plan-schema.json lineas 61 y 95)."
+    },
+    {
+      "severity": "INFO",
+      "category": "EXTERNAL_REFERENCE",
+      "message": "Fortaleza: la referencia externa rules/AGENTS.md incluye condicion de carga explicita y comportamiento definido ante su ausencia.",
+      "evidence": "SKILL.md linea 33: 'raiz del repositorio; leelo al iniciar esta etapa, antes de generar el plan; si no esta disponible, registralo como No declarado'. El archivo existe en C:/Framework agnostico agentico/rules/AGENTS.md."
+    },
+    {
+      "severity": "INFO",
+      "category": "PACKAGE_HYGIENE",
+      "message": "El paquete de la skill contiene artefactos de evaluacion legados no referenciados por SKILL.md, que pueden confundir al ejecutor o a un revisor sobre que archivos forman parte del contrato.",
+      "evidence": "Existen skills/qa-planificacion/assessment-legacy-antigravity/summary.json (status 'CERTIFIED', score 98.2, ruta de skill de otro repositorio) y quality_report.md; ninguno de los dos aparece mencionado en las 313 lineas de SKILL.md."
+    },
+    {
+      "severity": "INFO",
+      "category": "TESTABILITY",
+      "message": "No se incluye un ejemplo de salida de referencia (golden output) que permita a un revisor posterior verificar de forma rapida la conformidad esperada del plan.",
+      "evidence": "SKILL.md define plantilla (lineas 123-202) y esquema (lineas 211-312), pero no contiene ningun plan de ejemplo completo ni archivo de ejemplo en assets/ (solo plan-template.md y plan-schema.json)."
+    },
+    {
+      "severity": "INFO",
+      "category": "OUTPUT_CONTRACT",
+      "message": "El esquema no restringe propiedades adicionales, por lo que un JSON con campos no previstos supera la validacion exigida en el Paso 6.",
+      "evidence": "assets/plan-schema.json (223 lineas) no declara 'additionalProperties': false en ningun nivel; SKILL.md linea 114 exige unicamente 'superar la validacion contra assets/plan-schema.json'."
+    }
+  ],
+  "recommendations": [
+    "Eliminar del SKILL.md los bloques inline duplicados de la plantilla y del esquema, dejando referencias relativas a assets/ con condiciones de carga claras, o mantener una sola copia canonica con regla de precedencia declarada para ambos.",
+    "Declarar una regla de precedencia explicita para assets/plan-template.md, equivalente a la ya existente para assets/plan-schema.json.",
+    "Acotar flakiness_max en el esquema con un enum que admita unicamente valores numericos 0-100 y la cadena literal 'No declarado'.",
+    "Definir un procedimiento de validacion observable para las secciones 4 a 6 del Markdown (checklist verificable, plantilla con campos requeridos o validador), o dejar de afirmar que se validan.",
+    "Anadir 'qa-quality-gate' (dictamen PASS con habilita_diseno) a la lista de entradas del skill, con su ruta o formato de referencia.",
+    "Unificar los criterios de salida entre el Paso 5 y la plantilla, usando un unico atributo (prioridad o severidad) y un unico umbral de mitigacion de riesgos Criticos.",
+    "Incluir un ejemplo completo de plan de prueba (Markdown y JSON) como referencia de conformidad para la validacion por un revisor.",
+    "Incorporar additionalProperties false en el esquema y retirar o documentar los artefactos assessment-legacy-antigravity del paquete de la skill."
+  ],
+  "resource_consumption": {
+    "input_tokens": 20000,
+    "output_tokens": 3000,
+    "total_tokens": 23000,
+    "execution_time_seconds": 150
+  },
+  "assessment_artifact": "framework-assessment/qa-planificacion-assessment/qa-review.json"
+}

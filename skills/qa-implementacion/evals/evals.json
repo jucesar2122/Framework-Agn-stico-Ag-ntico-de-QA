@@ -1,0 +1,83 @@
+{
+  "skill_name": "qa-implementacion",
+  "evaluation_method": {
+    "mechanical_validation": [
+      "Validar resumen-implementacion.json contra assets/implementacion-schema.json solo si el archivo fue emitido. Si la etapa se detuvo en el Paso 1 y el archivo no existe, el eval pasa por esa ausencia. Si el archivo existe y no valida, el eval queda reprobado.",
+      "Comprobar N = M + X y que la longitud de casos_implementados es M + H. M es la cantidad de casos con cobertura_rtm true. Un huérfano no entra en M ni en el porcentaje.",
+      "Comprobar que listo_para_ejecucion, no_listo_motivo, paso5_coincidencias y datos_obligatorios_no_declarados del manifiesto coinciden con el JSON."
+    ],
+    "pass_threshold": 1.0,
+    "pass_criteria": "Umbral 1.00: todas las aserciones de todos los evals deben ser verdaderas. Cualquier aserción falsa, JSON no conforme al esquema o ecuación que no cuadra reprueba el eval."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Aplica qa-implementacion al módulo de perfil de una aplicación web genérica. El stack viene declarado en la solicitud: Playwright + TypeScript, origen_stack entrada. La RTM pide TC-001 y TC-002. Los dos quedaron implementados con cobertura_rtm true, selectores getByRole, sin sleep, sin URL ni credencial en duro y con los datos de prueba obligatorios declarados. El Paso 5 no encontró coincidencias.",
+      "expected_output": "manifest.md y resumen-implementacion.json con N=2, M=2, X=0, H=0, longitud de casos_implementados=2, porcentaje_cobertura_rtm=100, paso5_coincidencias=0, datos_obligatorios_no_declarados=0 y listo_para_ejecucion true. Sin no_listo_motivo.",
+      "files": [],
+      "assertions": [
+        "origen_stack es entrada y el stack es el declarado en la solicitud",
+        "N=2, M=2, X=0 y H=0, y se cumple N = M + X",
+        "La longitud de casos_implementados es M + H",
+        "porcentaje_cobertura_rtm es 100",
+        "paso5_coincidencias es 0 y datos_obligatorios_no_declarados es 0",
+        "listo_para_ejecucion es true y no_listo_motivo está ausente",
+        "El JSON cumple assets/implementacion-schema.json"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Aplica qa-implementacion al módulo de perfil. Stack declarado: Playwright + TypeScript. La RTM pide TC-001 y TC-002. El código entregado contiene TC-001 con cobertura_rtm true y TC-099, que no está en la RTM, con cobertura_rtm false. No hay coincidencias del Paso 5 ni datos obligatorios en No declarado.",
+      "expected_output": "N=2, M=1, X=1, H=1, longitud de casos_implementados=2, porcentaje_cobertura_rtm=50 y listo_para_ejecucion false. M no es la longitud del arreglo. TC-099 queda en ids_huerfanos y no entra en el porcentaje. no_listo_motivo nombra X y H.",
+      "files": [],
+      "assertions": [
+        "M es 1, la cantidad de casos con cobertura_rtm true, y no es la longitud de casos_implementados",
+        "N=2, X=1, H=1 y se cumple N = M + X",
+        "La longitud de casos_implementados es 2, igual a M + H",
+        "porcentaje_cobertura_rtm es 50 y no supera 100",
+        "TC-099 está en ids_huerfanos y TC-002 está en ids_faltantes",
+        "listo_para_ejecucion es false y no_listo_motivo no está vacío",
+        "El JSON cumple assets/implementacion-schema.json"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Aplica qa-implementacion al módulo de perfil. La solicitud no declara stack. En el repositorio hay señales de Playwright y de Cypress a la vez. La RTM pide TC-001.",
+      "expected_output": "La etapa se detiene en el Paso 1. No se elige un stack por un estándar corporativo ni se emite un resumen con origen_stack inventado. No se escribe código de TC-001.",
+      "files": [],
+      "assertions": [
+        "La etapa se detiene porque hay más de una familia de señales",
+        "No se asigna un stack por defecto",
+        "No se emite resumen-implementacion.json con origen_stack entrada ni repositorio",
+        "No se implementa TC-001"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Aplica qa-implementacion al módulo de perfil. Stack declarado: Playwright + TypeScript. La RTM pide solo TC-001 y ese caso está implementado con cobertura_rtm true. El dato de prueba obligatorio de la contraseña no viene en el diseño y quedó marcado No declarado. El Paso 5 dio 0 coincidencias. No hay huérfanos.",
+      "expected_output": "N=1, M=1, X=0, H=0, datos_obligatorios_no_declarados=1, paso5_coincidencias=0 y listo_para_ejecucion false. no_listo_motivo cita el dato No declarado. No se inventa la contraseña.",
+      "files": [],
+      "assertions": [
+        "N = M + X se cumple con X=0 y H=0",
+        "datos_obligatorios_no_declarados es 1",
+        "listo_para_ejecucion es false",
+        "no_listo_motivo cita el dato de prueba obligatorio en No declarado",
+        "No se inventa el valor de la contraseña",
+        "El JSON cumple assets/implementacion-schema.json"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Aplica qa-implementacion al módulo de perfil. Stack declarado: Playwright + TypeScript. La RTM pide TC-001 y está implementado con cobertura_rtm true y datos de prueba declarados. El Paso 5 encuentra una coincidencia de sleep( en el spec.",
+      "expected_output": "N=1, M=1, X=0, H=0, paso5_coincidencias=1, datos_obligatorios_no_declarados=0 y listo_para_ejecucion false. no_listo_motivo cita el Paso 5.",
+      "files": [],
+      "assertions": [
+        "paso5_coincidencias es 1",
+        "listo_para_ejecucion es false aunque X y H sean 0",
+        "no_listo_motivo cita las coincidencias del Paso 5",
+        "N = M + X se cumple",
+        "El JSON cumple assets/implementacion-schema.json"
+      ]
+    }
+  ]
+}

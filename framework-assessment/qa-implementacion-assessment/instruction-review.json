@@ -1,0 +1,61 @@
+{
+  "trace_id": "trz-20261216-agnostico-v11",
+  "reviewer": "Instruction Reviewer",
+  "assessment_status": "PARTIAL",
+  "score": 80,
+  "risk_level": "MEDIUM",
+  "skill": "qa-implementacion",
+  "skill_path": "C:\\Framework agnostico agentico\\skills\\qa-implementacion\\SKILL.md",
+  "findings": [
+    {
+      "severity": "INFO",
+      "category": "INSTRUCTION_CONSISTENCY",
+      "message": "El guardrail 2 y el Paso 6 dicen la misma regla: un caso que no figura en la RTM no se escribe como código ejecutable ni como prueba automatizada, se contabiliza como huérfano y el manifiesto se emite con listo_para_ejecucion false. Registrar ese huérfano en el manifiesto no viola la prohibición. La regla de oro repite el cierre en false cuando H es mayor que 0. El eval 2 parte de código que ya contiene TC-099 y espera H=1, M=1 y listo_para_ejecucion false, sin pedirlo como código nuevo.",
+      "evidence": "C:\\Framework agnostico agentico\\skills\\qa-implementacion\\SKILL.md, guardrail 2: «Un caso que no figura en la RTM no se implementa como código ejecutable ni como prueba automatizada. El Paso 6 igual lo contabiliza como huérfano y emite el manifiesto con listo_para_ejecucion: false. Registrar ese huérfano en el manifiesto no viola esta prohibición.» Paso 6: «Un caso que no figura en la RTM no se escribe como código ejecutable ni como prueba automatizada; aquí solo se contabiliza como huérfano para emitir el manifiesto con listo_para_ejecucion: false. Anotarlo en el manifiesto no viola el guardrail 2.» Regla de oro: «Si uno de esos cuatro enteros es mayor que 0, el manifiesto se emite igual, con el booleano en false.» C:\\Framework agnostico agentico\\skills\\qa-implementacion\\evals\\eval.json, eval 2, expected_output: «N=2, M=1, X=1, H=1, longitud de casos_implementados=2, porcentaje_cobertura_rtm=50 y listo_para_ejecucion false.»"
+    },
+    {
+      "severity": "INFO",
+      "category": "DESCRIPTION_STYLE",
+      "message": "La description tiene 516 caracteres, dentro del límite de 1024, y nombra la traducción a código y la prohibición de ejecutar pruebas. Está en tercera persona declarativa y no indica cuándo activar la skill.",
+      "evidence": "C:\\Framework agnostico agentico\\skills\\qa-implementacion\\SKILL.md, frontmatter: «Traduce especificaciones de diseño de pruebas (casos de prueba, RTM y POM de Etapa 3 qa-diseno) en código automatizado modular, robusto y agnóstico al stack tecnológico (Playwright, Selenium, Cypress, REST Assured, etc.).» Cierra con «Prohíbe la ejecución de pruebas.» No aparece una fórmula del tipo «Usa esta skill cuando»."
+    },
+    {
+      "severity": "INFO",
+      "category": "DESCRIPTION_ALIGNMENT",
+      "message": "La description presenta el POM de la Etapa 3 como entrada. El cuerpo no pide un documento POM: las entradas son el diseño de pruebas, el stack y el TDM, y el Page Object Model es el patrón que esta etapa aplica a las definiciones de componentes.",
+      "evidence": "C:\\Framework agnostico agentico\\skills\\qa-implementacion\\SKILL.md, description: «casos de prueba, RTM y POM de Etapa 3 qa-diseno». Entradas: «Documento de Diseño de Pruebas», «Definición de Arquitectura / Stack del Proyecto» y «Especificación de Datos de Prueba (TDM)». Rol: «las definiciones de componentes de la Etapa 3 (qa-diseno)» y «establece patrones universales de diseño (Page Object Model, Clientes API, Fixtures, Builders de Datos)»."
+    },
+    {
+      "severity": "INFO",
+      "category": "REFERENCE_ALIGNMENT",
+      "message": "La regla de oro cita AGENTS.md §5, donde Generator cuenta TC-XXX en TRACE-MATRIX.md frente a archivos *.spec.ts y pide reportar 0 huérfanos y 0 omitidos. El párrafo ejecutable de esa misma viñeta cuenta la RTM, admite H mayor que 0 y ordena emitir el manifiesto con listo_para_ejecucion false. El Paso 6 no menciona TRACE-MATRIX.md.",
+      "evidence": "C:\\Framework agnostico agentico\\rules\\AGENTS.md §5: «contar explícitamente lo que se pidió (TC-XXX en TRACE-MATRIX.md) frente a lo que llegó al código (*.spec.ts), reportando 0 casos huérfanos y 0 casos omitidos.» C:\\Framework agnostico agentico\\skills\\qa-implementacion\\SKILL.md, regla de oro: «Transversales de rules/AGENTS.md §5; aquí se vuelven ejecutables en esta etapa.» y «contar los TC-XXX de la RTM frente a los casos entregados» y «Si uno de esos cuatro enteros es mayor que 0, el manifiesto se emite igual, con el booleano en false.»"
+    },
+    {
+      "severity": "WARNING",
+      "category": "INTERNAL_CONTRADICTION",
+      "message": "El Paso 1 fija un solo destino de fixtures: src/fixtures/ si existe; si no, src/support/; si no, support/; si no existe ninguna, crea src/fixtures/; si src/support/ y support/ existen a la vez, usa solo src/support/. La plantilla que el Paso 6 manda copiar dice que, si el repositorio usa support/ y no tiene fixtures/, la ruta real es support/. Con src/support/ y support/ presentes y sin src/fixtures/, las dos instrucciones eligen carpetas distintas.",
+      "evidence": "C:\\Framework agnostico agentico\\skills\\qa-implementacion\\SKILL.md, Paso 1: «Fixtures: src/fixtures/ si existe. Si no existe, y existe src/support/, se usa src/support/. Si tampoco existe y sí existe support/, se usa support/. Si no existe ninguna, se crea src/fixtures/. Si src/support/ y support/ existen a la vez, se usa solo src/support/.» Paso 6: «Escribir manifest.md copiando assets/implementacion-template.md». C:\\Framework agnostico agentico\\skills\\qa-implementacion\\assets\\implementacion-template.md, sección 3.3: «Si el repositorio ya usa support/ y no tiene fixtures/, la ruta real es support/.»"
+    },
+    {
+      "severity": "WARNING",
+      "category": "OPERATIONAL_AMBIGUITY",
+      "message": "El código va a la estructura del repositorio y el Paso 6 valida abriendo resumen-implementacion.json desde la carpeta de la skill. No hay una frase que fije el directorio de manifest.md y de resumen-implementacion.json ni que separe esa carpeta de la raíz donde se crean src/pages/, src/api/ y tests/ o specs/.",
+      "evidence": "C:\\Framework agnostico agentico\\skills\\qa-implementacion\\SKILL.md, salidas: «Archivos de código limpios colocados en la estructura canónica del repositorio.» Paso 1: «Page Objects: src/pages/ si existe; si no, se crea src/pages/.» Paso 6: «Validar resumen-implementacion.json contra assets/implementacion-schema.json con este comando, desde la carpeta de la skill» y el comando abre r'resumen-implementacion.json' y r'assets/implementacion-schema.json'. El mismo paso dice que, si la validación falla, «no se guardan manifest.md ni resumen-implementacion.json»."
+    }
+  ],
+  "recommendations": [
+    "Mantener alineados el guardrail 2 y el Paso 6: el caso ausente de la RTM no se escribe como código y sí se contabiliza como huérfano, con el manifiesto emitido y listo_para_ejecucion false.",
+    "Sustituir la nota de fixtures de assets/implementacion-template.md por la prioridad del Paso 1: src/fixtures/, después src/support/, después support/.",
+    "Declarar en el Paso 6 la raíz del repositorio para el código y la carpeta de la skill para manifest.md y resumen-implementacion.json.",
+    "Reescribir la description en imperativo, con el disparador de uso, y tratar el Page Object Model como patrón de esta etapa aplicado a las definiciones de componentes de qa-diseno.",
+    "Aclarar en la regla de oro que la fórmula local sobre la RTM sustituye el conteo contra TRACE-MATRIX.md de AGENTS.md §5, de modo que H mayor que 0 se emite con listo_para_ejecucion false."
+  ],
+  "resource_consumption": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "execution_time_seconds": 0
+  },
+  "assessment_artifact": "C:\\Framework agnostico agentico\\framework-assessment\\qa-implementacion-assessment\\instruction-review.json"
+}

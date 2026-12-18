@@ -1,0 +1,81 @@
+{
+    "trace_id": "trz-20261215-agnostico-v4",
+    "reviewer": "Instruction Reviewer",
+    "assessment_status": "PARTIAL",
+    "score": 84,
+    "risk_level": "MEDIUM",
+    "findings": [
+        {
+            "severity": "WARNING",
+            "category": "DETERMINISM",
+            "message": "La instrucción de registrar una decisión como `No declarado` no define en qué campo o sección de la plantilla de salida se persiste ese valor, lo que permite ejecuciones divergentes.",
+            "evidence": "Línea 28 («se registra `No declarado`») y línea 68 (condición `Pendiente de Aclaraciones`); la plantilla de salida (líneas 77-157) no incluye un campo o columna dedicado para decisiones `No declarado` (la sección 2, líneas 92-96, solo prevé «Resolución / Regla de Negocio Acordada»)."
+        },
+        {
+            "severity": "WARNING",
+            "category": "COMPLETENESS",
+            "message": "Las «preguntas bloqueantes» se mencionan como entradas y condición de cierre, pero no tienen esquema de identificadores ni fila/columna en la plantilla de salida, por lo que su trazabilidad no es verificable.",
+            "evidence": "Línea 34 («preguntas bloqueantes registradas»), línea 68 y línea 148 (usan `No declarado` o pregunta bloqueante como condición de cierre); la matriz de la sección 2 (líneas 93-96) solo referencia IDs `GAP-XX` y `RIE-XX`, sin convención para preguntas (p. ej. `PREG-XX`)."
+        },
+        {
+            "severity": "WARNING",
+            "category": "CLARITY",
+            "message": "La columna `DoR Status` de la sección 4 no especifica el enumerador de valores permitidos: solo se muestra el ejemplo `🟢 Listo para Diseño`, que no coincide con los estados formales definidos para el Estado del Backlog, generando ambigüedad sobre el vocabulario exacto a emitir.",
+            "evidence": "Líneas 128-131 (valores de ejemplo `🟢 Listo para Diseño` en la sección 4) frente a línea 88 (estados canónicos `Refinado - Listo para Diseño (DoR Cumplido) | Pendiente de Aclaraciones`) y línea 68."
+        },
+        {
+            "severity": "WARNING",
+            "category": "CLOSURE_CONDITIONS",
+            "message": "Dos criterios del DoD Funcional no son verificables durante esta etapa (dependen de `qa-diseno`), lo que difumina la condición de cierre efectiva de la etapa de refinamiento.",
+            "evidence": "Líneas 152-153 («cuenta con estrategia de pruebas y trazabilidad en la RTM de `qa-diseno`», «tiene al menos una prueba diseñada») frente a línea 151 («guían las etapas posteriores») y línea 69 (se instruye entregar el DoD en la sección 6 de la plantilla)."
+        },
+        {
+            "severity": "WARNING",
+            "category": "CLOSURE_CONDITIONS",
+            "message": "La pausa/detención en `qa-quality-gate` se declara como consecuencia de decisiones sin resolver, pero la skill no define el mecanismo de hand-off (qué reportar, en qué artefacto ni cómo se retoma la etapa), dejando el cierre parcialmente indeterminado.",
+            "evidence": "Línea 28 («se detiene/pausa en `qa-quality-gate`») y línea 148 («el flujo se detiene/pausa en `qa-quality-gate`»); no existe instrucción posterior que describa el protocolo de pausa o reanudación."
+        },
+        {
+            "severity": "INFO",
+            "category": "CLARITY",
+            "message": "El mapeo explícito entre los pasos 2 a 5 del pipeline y las secciones correspondientes de la plantilla de salida no está escrito; solo el paso 6 referencia sus secciones (1, 5 y 6), obligando a inferir la correspondencia por similitud de títulos.",
+            "evidence": "Pasos 2-5 en líneas 36-64 sin referencias a secciones; el paso 6 (líneas 66-69) sí cita «sección 5», «sección 1» y «sección 6»; plantilla en líneas 73-157."
+        },
+        {
+            "severity": "INFO",
+            "category": "COMPLETENESS",
+            "message": "No se instruye el caso borde en el que `informe-analisis.md` no contiene gaps ni riesgos: no está indicado si la sección 2 debe quedar vacía, omitida o con una fila de «sin novedad».",
+            "evidence": "Líneas 36-38 («Para cada `GAP-XX` y ambigüedad…») y matriz de la sección 2 (líneas 92-96) con filas ilustrativas `RES-01`/`RES-02` sin regla para el caso vacío."
+        },
+        {
+            "severity": "INFO",
+            "category": "COMPLETENESS",
+            "message": "Se especifica el nombre del artefacto de salida (`backlog-refinado.md`) pero no su ubicación (directorio/ruta), dejando el contrato de salida parcialmente incompleto.",
+            "evidence": "Línea 17 («Backlog Refinado (`backlog-refinado.md`)») y línea 73 («Formato y Plantilla de Salida: `backlog-refinado.md`»); ninguna línea indica la ruta de escritura."
+        },
+        {
+            "severity": "INFO",
+            "category": "CONSISTENCY",
+            "message": "La línea 27 alude a «los bullets de abajo» (plural) pero la sección «Reglas de Oro del Taller» contiene un único bullet, lo que sugiere contenido incompleto o referencial perdido.",
+            "evidence": "Línea 27 («los bullets de abajo son la versión vigente…») frente a línea 28 (único bullet de la sección, antes de la línea 29 `## Pipeline de Ejecución`)."
+        }
+    ],
+    "recommendations": [
+        "Definir explícitamente dónde se registra cada decisión `No declarado` (p. ej. una columna «Estado de la Decisión» en la sección 2 de la plantilla) para cerrar el ciclo de la regla de la línea 28.",
+        "Asignar un esquema de identificadores a las preguntas bloqueantes (p. ej. `PREG-XX`) y añadir su trazabilidad en la matriz de la sección 2.",
+        "Especificar el enumerador completo de valores permitidos para la columna `DoR Status` (p. ej. `🟢 Ready | 🔴 Not Ready`) y alinearlo con los estados canónicos de la sección 1.",
+        "Separar en dos bloques el DoD: «DoD de esta etapa» (verificable al cierre del refinamiento) y «DoD heredado a etapas posteriores» (qa-diseno/ejecución), para que la condición de cierre sea evaluable en el momento correcto.",
+        "Añadir un protocolo de pausa en `qa-quality-gate`: qué se reporta, en qué artefacto se deja el backlog y qué condición permite retomar la etapa.",
+        "Añadir en cada paso 2-5 una referencia directa a la sección de la plantilla donde se volca su resultado (p. ej. paso 2 → sección 2, paso 5 → sección 4).",
+        "Instruir el caso sin gaps ni riesgos (matriz de la sección 2 vacía o con fila explícita «Sin novedad»).",
+        "Indicar la ruta de escritura del artefacto `backlog-refinado.md` (directorio de la etapa) para completar el contrato de salida.",
+        "Revisar la línea 27: eliminar el plural «bullets» o completar los bullets faltantes de las Reglas de Oro."
+    ],
+    "resource_consumption": {
+        "input_tokens": 9200,
+        "output_tokens": 3400,
+        "total_tokens": 12600,
+        "execution_time_seconds": 95
+    },
+    "assessment_artifact": "framework-assessment/qa-refinamiento-assessment/instruction-review.json"
+}

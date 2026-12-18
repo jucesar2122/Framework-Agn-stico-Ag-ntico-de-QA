@@ -1,0 +1,68 @@
+{
+  "trace_id": "trz-20261215-agnostico-v4",
+  "reviewer": "Intent Reviewer",
+  "assessment_status": "PASS",
+  "score": 91,
+  "risk_level": "MEDIUM",
+  "findings": [
+    {
+      "severity": "INFO",
+      "category": "METADATA_COMPLIANCE",
+      "message": "La cabecera YAML contiene los campos obligatorios name y description, ambos no vacíos y dentro de los límites de la especificación.",
+      "evidence": "Líneas 1-10 del SKILL.md: 'name: qa-planificacion' (17 caracteres, minúsculas y guion, coincide con el directorio 'qa-planificacion') y 'description: >' con bloque plegado de ~5 líneas (< 1024 caracteres)."
+    },
+    {
+      "severity": "INFO",
+      "category": "DESCRIPTION_QUALITY",
+      "message": "La description describe qué hace la skill y cuándo usarla, incluyendo contexto de activación y entregables, como exige la especificación.",
+      "evidence": "Líneas 4-9: 'Define el Plan de Pruebas maestro y la estrategia de testing (Etapa 2 del ciclo QA según ISTQB / ISO 29119-3 / IEEE 829). Convierte requisitos analizados o documentos de alcance en un plan de pruebas revisable ... y genera el informe Markdown (plan-template.md) y su resumen JSON validado (plan-schema.json).'"
+    },
+    {
+      "severity": "INFO",
+      "category": "PURPOSE_CLARITY",
+      "message": "El propósito está declarado explícitamente en el cuerpo y es consistente con la description de la cabecera.",
+      "evidence": "Líneas 14-18: '## Rol y Alcance ... Tu propósito en la Etapa 2 del ciclo de vida de QA es transformar los requisitos analizados ... en un Plan de Pruebas formal, trazable y estructurado', coincidente con la línea 5 ('Etapa 2 del ciclo QA')."
+    },
+    {
+      "severity": "INFO",
+      "category": "SCOPE_DEFINITION",
+      "message": "El alcance de la skill está delimitado de forma clara mediante restricciones negativas y separación frente a etapas vecinas, evitando ambigüedad de propósito.",
+      "evidence": "Líneas 20-27 (guardrails 1-2): 'PROHIBIDO DISEÑAR CASOS DE PRUEBA ... Esas actividades corresponden exclusivamente a la etapa de Diseño (qa-diseno)' y 'PROHIBIDO IMPLEMENTAR O AUTOMATIZAR'; línea 18 menciona las etapas dependientes 'qa-refinamiento' y 'qa-diseno'."
+    },
+    {
+      "severity": "INFO",
+      "category": "RESPONSIBILITY_DEFINITION",
+      "message": "La responsabilidad del rol queda explícita y acotada a la actividad de planificación (definir el qué y el por qué).",
+      "evidence": "Línea 15: 'Actúa como un Senior QA Test Lead & Test Planning Architect'; línea 18: 'La planificación define qué se va a probar y por qué (alcance, estrategia, riesgos, criterios de calidad y gobernanza)'."
+    },
+    {
+      "severity": "WARNING",
+      "category": "METADATA_SPEC_CONFORMANCE",
+      "message": "La cabecera incluye un campo de primer nivel 'version' que no está definido en la tabla de frontmatter de la especificación; la especificación reserva las propiedades adicionales para el mapa 'metadata'.",
+      "evidence": "Línea 3 del SKILL.md: 'version: 1.0.0' como campo raíz del frontmatter. La referencia (agent_skill_specification.md, tabla Frontmatter) solo declara name, description, license, compatibility, metadata y allowed-tools, y la sección metadata indica: 'A map from string keys to string values ... store additional properties not defined by the Agent Skills spec'."
+    },
+    {
+      "severity": "INFO",
+      "category": "METADATA_BODY_COHERENCE",
+      "message": "No se detectan incoherencias entre metadatos y cuerpo: los artefactos y la etapa citados en la description aparecen en el cuerpo con las mismas rutas y denominación.",
+      "evidence": "Descripción (líneas 7-8) cita 'plan-template.md' y 'plan-schema.json'; el cuerpo los referencia como 'assets/plan-template' (línea 46) y 'assets/plan-schema.json' (línea 47), y ambas partes sitúan la skill en la Etapa 2 (líneas 5 y 16)."
+    },
+    {
+      "severity": "INFO",
+      "category": "OBJECTIVE_CLARITY",
+      "message": "Los objetivos implícitos de la definición (generar plan trazable, delimitar alcance, evaluar riesgos, fijar criterios comprobables) son verificables en el cuerpo; no se requieren criterios de éxito adicionales a nivel de intención.",
+      "evidence": "Líneas 24-27 (guardrails 3-6: política de 'No declarado', delimitación In/Out-of-Scope, criterios comprobables, matriz de riesgo fija) y líneas 51-115 (pipeline de 6 pasos deterministas) materializan los objetivos declarados en la description."
+    }
+  ],
+  "recommendations": [
+    "Mover el campo 'version: 1.0.0' del frontmatter a 'metadata.version' para ajustarse estrictamente a la tabla de campos de la especificación de Agent Skills.",
+    "Mantener la coherencia actual entre la description y el cuerpo si se amplía el propósito en futuras versiones (actualizar ambas al cambiar la etapa o los entregables)."
+  ],
+  "resource_consumption": {
+    "input_tokens": 12600,
+    "output_tokens": 1750,
+    "total_tokens": 14350,
+    "execution_time_seconds": 95
+  },
+  "assessment_artifact": "framework-assessment/qa-planificacion-assessment/intent-review.json"
+}

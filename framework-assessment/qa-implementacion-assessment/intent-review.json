@@ -1,0 +1,71 @@
+{
+  "trace_id": "trz-20261216-agnostico-v11",
+  "reviewer": "Intent Reviewer",
+  "assessment_status": "completed",
+  "score": 70,
+  "risk_level": "medium",
+  "skill": "qa-implementacion",
+  "skill_path": "C:\\Framework agnostico agentico\\skills\\qa-implementacion\\SKILL.md",
+  "findings": [
+    {
+      "severity": "medium",
+      "category": "determinism",
+      "message": "El pipeline se anuncia como seis pasos deterministas, pero los pasos 2, 3 y 4 no fijan una salida única para la misma entrada: no hay regla de nombres de archivo, de granularidad de clases ni de idioma fuera del valor de stack.",
+      "evidence": "El título es «Pipeline de Implementación Paso a Paso (6 Pasos Deterministas)». El Paso 2 pide «métodos orientados a la intención del usuario» y «métodos atómicos y reutilizables». El Paso 3 pide bloques «legibles» y el patrón AAA «de forma nítida». El Paso 4 pide limpieza «idempotente» y fixtures «para evitar colisiones en ejecución paralela». Ninguno de esos tres pasos define una correspondencia cerrada entre un TC-XXX y los archivos resultantes."
+    },
+    {
+      "severity": "medium",
+      "category": "scope_alignment",
+      "message": "El rol declara un alcance completamente agnóstico, incluidos móvil, Appium y pytest, pero el único contrato de stack tiene cuatro familias. Si el stack llega declarado y ningún nombre de familia aparece en el texto, la etapa no se detiene: guarda ese texto, omite el type-check y aplica un solo esquema de directorios y hooks de estilo JavaScript.",
+      "evidence": "«Este skill es completamente agnóstico a la tecnología y al dominio» y la lista «Playwright, Selenium WebDriver, Cypress, Appium, REST Assured, pytest, etc.». La regla de entrada dice: «Si ninguna aparece, el type-check no se ejecuta y suma 0». La parada por stack no resuelto queda limitada a «Cero familias o más de una» cuando el stack no viene declarado. Los destinos son `src/pages/`, `src/api/`, `src/fixtures/` o `src/support/` o `support/`, y `tests/` o `specs/`. El Paso 4 nombra `beforeEach` y `afterEach`."
+    },
+    {
+      "severity": "medium",
+      "category": "overclaim",
+      "message": "La descripción afirma que el skill garantiza selectores resilientes y sincronización determinista sin esperas fijas. El procedimiento no corrige esas violaciones: las cuenta y emite el manifiesto aunque el conteo sea mayor que cero, dejando el código ya escrito en los pasos 2 a 4.",
+      "evidence": "La descripción dice: «garantiza selectores resilientes orientados al usuario, sincronización determinista sin esperas fijas». El Paso 5 dice: «El Paso 5 no corrige antes del Paso 6. Cuenta y el Paso 6 emite el manifiesto con ese entero, aunque sea mayor que 0». La regla de cierre repite que, si uno de los cuatro enteros es mayor que 0, «el manifiesto se emite igual, con el booleano en false»."
+    },
+    {
+      "severity": "medium",
+      "category": "input_contract",
+      "message": "La descripción y el rol toman el POM o las definiciones de componentes de la Etapa 3 como insumo a traducir. La lista de entradas y el Paso 1 no leen ese artefacto: parten de casos, RTM, stack y datos, y el Paso 2 construye los Page Objects desde esa lectura.",
+      "evidence": "La descripción presenta como objeto traducido «casos de prueba, RTM y POM de Etapa 3 qa-diseno». El rol incluye «las definiciones de componentes de la Etapa 3». Las entradas numeradas son solo «Documento de Diseño de Pruebas», «Definición de Arquitectura / Stack del Proyecto» y «Especificación de Datos de Prueba (TDM)». El Paso 1 indica «Leer los casos de prueba diseñados (TC-XXX) y la matriz RTM» y no menciona un POM de entrada."
+    },
+    {
+      "severity": "medium",
+      "category": "stack_contract",
+      "message": "Dentro de la tabla que el propio paso declara única, el valor de Cypress es JavaScript y su verificación es el compilador de TypeScript. La detección de Selenium en el repositorio solo mira `pom.xml`, mientras la misma fila contempla `gradle compileJava` cuando no existe `pom.xml`.",
+      "evidence": "La fila Cypress fija el valor `Cypress + JS` y el type-check `npx tsc --noEmit`. La detección dice: «Selenium si `pom.xml` contiene `selenium`». La fila Selenium del type-check añade: «si no hay `pom.xml` y hay `build.gradle`, `gradle compileJava`». Playwright sí queda como `Playwright + TypeScript` con `npx tsc --noEmit`."
+    },
+    {
+      "severity": "low",
+      "category": "output_contract",
+      "message": "El código sí tiene directorio de destino en el repositorio. `manifest.md` y `resumen-implementacion.json` no lo tienen: la validación trabaja desde la carpeta del skill y abre el JSON por ruta relativa, así que esos dos artefactos quedan separados del código que el skill dice colocar en el repositorio.",
+      "evidence": "Las salidas nombran «Manifiesto de Implementación (`manifest.md`)» y «Resumen Estructurado en JSON (`resumen-implementacion.json`)» sin directorio. El código sí va a «la estructura canónica del repositorio». El Paso 6 ordena validar «desde la carpeta de la skill» con `open(r'resumen-implementacion.json')` y `open(r'assets/implementacion-schema.json')`. El manifiesto se escribe como `manifest.md` copiando `assets/implementacion-template.md`."
+    },
+    {
+      "severity": "low",
+      "category": "control_coverage",
+      "message": "El guardrail prohíbe los XPath absolutos, la jerarquía visual volátil y las clases dinámicas ofuscadas. Los patrones que deciden el conteo solo reconocen `/html/body`, un XPath que empieza por `/html`, clases `css-` de al menos cinco caracteres alfanuméricos y un `className` que contenga cinco dígitos.",
+      "evidence": "El guardrail 4 dice: «Prohibido el uso de XPath absolutos, selectores dependientes de la jerarquía visual volátil o clases dinámicas ofuscadas». El Paso 5 limita la búsqueda a «`/html/body`», «`xpath\\s*=\\s*['\\\"]/html`», «`css-[a-zA-Z0-9]{5,}`» y «`className\\s*[:=]\\s*['\\\"][^'\\\"]*\\d{5,}`», y presenta esa lista como la comprobación de los guardrails 3, 4 y 5."
+    }
+  ],
+  "recommendations": [
+    "Reservar la palabra determinista para los pasos 1, 5 y 6, o cerrar en los pasos 2 a 4 el nombre de archivo, el idioma y cuántas clases corresponden a cada TC-XXX.",
+    "Limitar el alcance escrito a las cuatro familias de la tabla. Si el stack declarado no contiene ninguna de esas familias, detener la etapa con el mismo fail-fast usado cuando el repositorio no deja una sola señal.",
+    "Sustituir «garantiza» por la condición real de cierre: los selectores y la sincronización quedan listos para ejecución solo cuando paso5_coincidencias es 0.",
+    "Nombrar en las entradas el artefacto POM o de componentes de qa-diseno y leerlo en el Paso 1, o quitarlo de la descripción y del rol si el Page Object se deriva solo de los casos y de la RTM.",
+    "Alinear la fila Cypress con un type-check de JavaScript, y aceptar build.gradle como señal de repositorio para Selenium si esa rama del type-check se conserva.",
+    "Declarar el directorio de manifest.md y de resumen-implementacion.json respecto del repositorio evaluado y de la carpeta del skill.",
+    "Hacer que los patrones del Paso 5 cubran todo XPath absoluto y la jerarquía visual que el guardrail 4 ya prohíbe, o redactar el guardrail con la misma lista que se cuenta."
+  ],
+  "resource_consumption": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "elapsed_ms": 0,
+    "tool_calls": 0,
+    "estimated_cost_usd": 0
+  },
+  "assessment_artifact": "C:\\Framework agnostico agentico\\framework-assessment\\qa-implementacion-assessment\\intent-review.json"
+}

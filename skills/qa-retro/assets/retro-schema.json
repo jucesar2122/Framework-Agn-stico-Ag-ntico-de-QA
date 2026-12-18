@@ -1,0 +1,159 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "RetrospectivaResumen",
+  "type": "object",
+  "required": [
+    "proyecto",
+    "ciclo",
+    "fecha",
+    "metricas_ciclo",
+    "causas_raiz",
+    "plan_accion_smart",
+    "deuda_tecnica_mantenimiento",
+    "listo_para_mantenimiento"
+  ],
+  "properties": {
+    "proyecto": {
+      "type": "string"
+    },
+    "ciclo": {
+      "type": "string"
+    },
+    "fecha": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "metricas_ciclo": {
+      "type": "object",
+      "required": [
+        "flakiness_rate",
+        "defectos_shift_left",
+        "defectos_ejecucion",
+        "lead_time_dias",
+        "cumplimiento_criterios_salida"
+      ],
+      "properties": {
+        "flakiness_rate": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100,
+          "description": "null = dato no declarado"
+        },
+        "defectos_shift_left": {
+          "type": ["integer", "null"],
+          "description": "null = dato no declarado"
+        },
+        "defectos_ejecucion": {
+          "type": ["integer", "null"],
+          "description": "null = dato no declarado"
+        },
+        "lead_time_dias": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Días de duración del ciclo QA; null = dato no declarado"
+        },
+        "cumplimiento_criterios_salida": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Porcentaje de criterios de salida del release cumplidos (fuente: reporte de la Etapa 6); null = dato no declarado"
+        }
+      }
+    },
+    "causas_raiz": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "incidencia",
+          "causa_raiz_final"
+        ],
+        "properties": {
+          "incidencia": {
+            "type": "string"
+          },
+          "causa_raiz_final": {
+            "type": "string",
+            "pattern": "^(?!No declarado\\s*$).+$",
+            "description": "Causa concreta de proceso, diseño o arquitectura; el pattern rechaza el marcador de dato ausente prohibido por el Guardrail 4."
+          }
+        }
+      }
+    },
+    "plan_accion_smart": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "accion",
+          "kpi_exito",
+          "responsable",
+          "plazo"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^ACT-\\d{2}$"
+          },
+          "accion": {
+            "type": "string",
+            "pattern": "^(?!No declarado\\s*$).+$"
+          },
+          "kpi_exito": {
+            "type": "string"
+          },
+          "responsable": {
+            "type": "string"
+          },
+          "plazo": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "deuda_tecnica_mantenimiento": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "listo_para_mantenimiento": {
+      "type": "boolean",
+      "description": "Regla binaria de cierre, evaluada en el Paso 6: true sii (a) toda acción de plan_accion_smart tiene responsable y plazo no vacíos, (b) toda causa_raiz_final identifica una causa concreta (nunca el marcador de dato ausente) y (c) los contadores cuadran: defectos_shift_left + defectos_ejecucion = total de defectos del reporte de la Etapa 6 (tolerancia 0; si algún contador es null, (c) no se cumple). Si algo falla → false y el motivo se registra en no_listo_motivo."
+    },
+    "no_listo_motivo": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Motivo por el que la retrospectiva no está lista para mantenimiento. Obligatorio y no vacío (mínimo 10 caracteres) cuando listo_para_mantenimiento es false, y ausente cuando es true; condición aplicada por la regla allOf/if-then de este esquema."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "required": ["listo_para_mantenimiento"],
+        "properties": {
+          "listo_para_mantenimiento": { "const": false }
+        }
+      },
+      "then": {
+        "required": ["no_listo_motivo"]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": ["listo_para_mantenimiento"],
+        "properties": {
+          "listo_para_mantenimiento": { "const": true }
+        }
+      },
+      "then": {
+        "not": {
+          "required": ["no_listo_motivo"]
+        }
+      }
+    }
+  ]
+}

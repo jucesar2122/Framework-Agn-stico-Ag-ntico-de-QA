@@ -1,0 +1,109 @@
+{
+  "trace_id": "trz-20261215-agnostico-v4",
+  "reviewer": "Instruction Reviewer",
+  "skill_under_review": "skills/qa-retro/SKILL.md",
+  "scope": "Claridad, completitud y testabilidad de las instrucciones: estructura de pasos, determinismo, contratos de salida y acciones SMART. No se evaluaron metadatos, intent ni ejecución. Revisión aislada sin consultar otros artefactos de evaluación.",
+  "assessment_status": "PARTIAL",
+  "score": 80,
+  "risk_level": "MEDIUM",
+  "summary": "El skill presenta un pipeline de 6 pasos ordenado y determinista en lo esencial: condiciones de parada explícitas (línea 39), selección determinista de defectos RCA (línea 64), regla de cierre con tres condiciones comprobables (líneas 90-94) y bucle de validación de JSON (línea 95). Sin embargo, la completitud presenta huecos concretos: el Paso 6(c) exige contadores que el Paso 1 nunca instruye calcular, la entrada opcional 3 ordena escribir campos que no existen en la plantilla ni en el esquema, la plantilla sólo admite una incidencia RCA frente a hasta 5 seleccionadas, y varios criterios de selección y priorización del Paso 5 no están operacionalizados. El resultado es ejecutable en el caso típico, pero no plenamente testable ni determinista en los casos límite.",
+  "findings": [
+    {
+      "severity": "WARNING",
+      "category": "INSTRUCTION_COMPLETENESS",
+      "message": "El Paso 1 no define explícitamente los contadores enteros defectos_shift_left y defectos_ejecucion que exige la condición (c) del Paso 6 y que el esquema declara obligatorios; tampoco indica la ubicación en metricas_ciclo del porcentaje de eficacia de detección temprana y su fórmula es ambigua.",
+      "evidence": "SKILL.md líneas 57-61 (Paso 1 lista sólo flakiness_rate, lead_time_dias, cumplimiento_criterios_salida y el % de eficacia, sin recuentos enteros ni campo JSON para el %), línea 93 (Paso 6 condición (c): defectos_shift_left + defectos_ejecucion (Paso 1)), líneas 199-205 y 213-220 (metricas_ciclo.required incluye ambos contadores como integer|null), línea 58 frente a línea 123 (base del %: defectos atrapados en análisis vs. ejecución frente a % del total del ciclo)."
+    },
+    {
+      "severity": "WARNING",
+      "category": "INTERNAL_CONSISTENCY",
+      "message": "La entrada opcional 3 (Historial de Retrospectivas Previas) ordena registrar su ausencia como null en el .json y como No declarado en el .md, pero ni la plantilla de salida ni el esquema definen ningún campo destino para ese dato.",
+      "evidence": "SKILL.md línea 37 (definición de la entrada 3), línea 39 (política de ausencia: null en el .json y No declarado en el .md), líneas 106-116 (tabla de metadatos de la plantilla sin campo de historial de retrospectivas), líneas 186-300 (propiedades del esquema sin propiedad para el historial)."
+    },
+    {
+      "severity": "WARNING",
+      "category": "STRUCTURE",
+      "message": "El Paso 2 selecciona hasta 5 incidencias para el RCA, pero la plantilla de salida sólo contiene un único bloque de análisis y no instruye cómo replicar ni numerar el bloque por incidencia.",
+      "evidence": "SKILL.md línea 64 (selección: todos los defectos críticos o bloqueantes y, si superan 5, los 5 de mayor severidad), líneas 143-150 (plantilla con un solo bloque 4.1 Incidencia Analizada y una sola cadena de 5 Porqués), líneas 234-241 (causas_raiz como array en el esquema, compatible con múltiples pero sin reflejo en el .md)."
+    },
+    {
+      "severity": "WARNING",
+      "category": "TESTABILITY",
+      "message": "El rango de 3 a 5 acciones SMART del Paso 5 no es verificable con el contrato de validación obligatoria: plan_accion_smart no declara minItems ni maxItems, de modo que un JSON con una sola acción pasaría la validación exigida en el Paso 6.",
+      "evidence": "SKILL.md línea 81 (Formular de 3 a 5 acciones prioritarias), línea 95 (validación obligatoria contra assets/retro-schema.json como condición de cierre), líneas 254-258 (plan_accion_smart: type array con items y required, sin minItems ni maxItems)."
+    },
+    {
+      "severity": "WARNING",
+      "category": "TESTABILITY",
+      "message": "La condición de cierre (a) sólo exige responsable y plazo no vacíos, y kpi_exito no tiene minLength en el esquema: una acción sin métrica medible cumpliría el criterio M (Medible) y permitiría escribir listo_para_mantenimiento en true.",
+      "evidence": "SKILL.md línea 83 (definición M (Medible): KPI objetivo), línea 91 (condición (a): sólo responsable y plazo no vacíos), líneas 274-276 (kpi_exito: type string sin minLength)."
+    },
+    {
+      "severity": "WARNING",
+      "category": "COMPLETENESS",
+      "message": "El Paso 4 se titula Cuantificación de la Deuda Técnica de Pruebas pero su única instrucción es clasificar ítems; no define ninguna métrica de cuantificación ni reglas de contenido o destino del Inventario en el JSON, que queda como array de strings libre.",
+      "evidence": "SKILL.md línea 73 (título del Paso 4: Cuantificación de la Deuda Técnica de Pruebas), línea 74 (instrucción única: Clasificar los ítems de deuda técnica detectados), línea 46 (salida 2: Inventario de Deuda Técnica de QA), líneas 286-290 (deuda_tecnica_mantenimiento: array de string sin minItems ni forma de ítem)."
+    },
+    {
+      "severity": "WARNING",
+      "category": "DETERMINISM",
+      "message": "Los criterios de selección del Paso 5 no están operacionalizados: el orden por mayor impacto y menor esfuerzo carece de escala de puntuación, y el relleno con los ítems de mayor prioridad del inventario remite al Paso 4, que no define prioridad alguna.",
+      "evidence": "SKILL.md línea 81 (ordenar los candidatos por mayor impacto en calidad o velocidad y menor esfuerzo e incluir las 5 primeras; completar hasta 3 con los ítems de mayor prioridad del inventario de deuda técnica del Paso 4), líneas 74-78 (el Paso 4 sólo clasifica en 4 categorías sin orden ni prioridad)."
+    },
+    {
+      "severity": "WARNING",
+      "category": "COMPLETENESS",
+      "message": "Las Reglas de Oro declaran que incumplirlas impide cerrar la etapa, pero el Paso 6 no incluye ninguna comprobación de cierre para ellas: la regla anunciada no es verificable en el flujo de pasos.",
+      "evidence": "SKILL.md línea 31 (Incumplirlas = la etapa no se cierra), línea 32 (única regla listada: Healer, aplicable sólo a la aceptación de evidencia), líneas 90-95 (regla de cierre limitada a las condiciones (a), (b), (c) y a la validación del JSON)."
+    },
+    {
+      "severity": "WARNING",
+      "category": "DETERMINISM",
+      "message": "No se define el comportamiento cuando el reporte de la Etapa 6 no contiene defectos con severidad crítica o bloqueante: la selección queda vacía, mientras la plantilla exige una incidencia analizada y el esquema admite causas_raiz vacío sin instrucción de qué escribir.",
+      "evidence": "SKILL.md línea 64 (selección restringida a defectos con severidad crítica o bloqueante, sin rama para cero coincidencias), líneas 143-145 (sección 4 de la plantilla con Incidencia Analizada y cadena de 5 Porqués en el formato base), líneas 234-241 (causas_raiz: array sin minItems)."
+    },
+    {
+      "severity": "INFO",
+      "category": "STRUCTURE",
+      "message": "Numeración de encabezados inconsistente: el cuerpo usa las secciones ## 4 y ## 5 sin que existan las secciones 1 a 3, lo que degrada las referencias cruzadas internas del documento.",
+      "evidence": "SKILL.md línea 99 (## 4. Plantilla de Salida), línea 169 (## 5. Esquema de Salida JSON), frente a líneas 14, 30, 33, 43 y 53 (encabezados previos Rol y Alcance, Reglas de Oro, Entradas, Salidas y Pipeline sin numerar)."
+    },
+    {
+      "severity": "INFO",
+      "category": "MAINTAINABILITY",
+      "message": "La plantilla Markdown se declara copia de referencia sincronizada con su asset, pero el esquema JSON se incrusta íntegro sin declaración equivalente, generando una fuente de verdad dual con riesgo de deriva entre instrucción y asset.",
+      "evidence": "SKILL.md línea 101 (fuente de verdad: assets/retro-template.md; el bloque siguiente es una copia de referencia sincronizada), línea 95 (validar contra assets/retro-schema.json), líneas 169-331 (copia íntegra del esquema embebida sin nota de sincronía ni declaración de asset fuente de verdad)."
+    },
+    {
+      "severity": "INFO",
+      "category": "CLARITY",
+      "message": "El Paso 3 no fija un mínimo de hallazgos por categoría; la plantilla sugiere dos ejemplos por bloque sin convertirlos en requisito explícito, lo que permite salidas de extensión no especificada entre ejecuciones.",
+      "evidence": "SKILL.md líneas 69-71 (Paso 3: Qué funcionó bien y Qué generó fricción sin número mínimo), líneas 133-139 (marcadores Práctica 1, Práctica 2, Fricción 1, Fricción 2)."
+    }
+  ],
+  "recommendations": [
+    "Definir en el Paso 1 el cómputo explícito de defectos_shift_left y defectos_ejecucion (enteros, con fuente y fórmula), precisar la fórmula del porcentaje de eficacia de detección temprana y declarar su campo en metricas_ciclo o limitarlo al .md.",
+    "Añadir a la plantilla y al esquema un campo destino para el Historial de Retrospectivas Previas, o retirar la instrucción de registrarlo en el .json si el dato no debe persistir.",
+    "Instruir la replicación del bloque RCA por cada incidencia seleccionada (numerada 4.1, 4.2, ...) o limitar explícitamente el análisis a una sola incidencia alineando el Paso 2 con la plantilla.",
+    "Añadir minItems: 3 y maxItems: 5 a plan_accion_smart, o reformular el Paso 5 para que el rango de acciones no sea un requisito no verificable por el contrato de validación.",
+    "Exigir kpi_exito no vacío (minLength: 1) en el esquema y añadirlo a la condición de cierre (a) del Paso 6, para que el criterio M (Medible) sea comprobable.",
+    "Renombrar el Paso 4 a Clasificación de la Deuda Técnica o definir una métrica de cuantificación (número de ítems, porcentaje de la suite, esfuerzo estimado) con destino claro en el JSON.",
+    "Definir en el Paso 4 un criterio de prioridad del inventario y en el Paso 5 una escala de puntuación explícita (por ejemplo, impacto 1-5 y esfuerzo 1-5) para que el orden de selección sea reproducible entre ejecuciones.",
+    "Añadir al Paso 6 una comprobación de cierre de las Reglas de Oro o matizar la afirmación de que su incumplimiento impide cerrar la etapa.",
+    "Especificar el comportamiento cuando no haya defectos críticos o bloqueantes (sección RCA vacía, omisión justificada o listo_para_mantenimiento en false con motivo).",
+    "Unificar la numeración de encabezados del SKILL.md y declarar la copia embebida del esquema como copia de referencia sincronizada con assets/retro-schema.json, igual que la plantilla."
+  ],
+  "resource_consumption": {
+    "input_tokens": 9800,
+    "output_tokens": 3400,
+    "total_tokens": 13200,
+    "execution_time_seconds": 150
+  },
+  "assessment_artifact": "framework-assessment/qa-retro-assessment/instruction-review.json",
+  "instruction_review": {
+    "score_breakdown": {
+      "instruction_clarity": 82,
+      "instruction_completeness": 76
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "trace_id": "trz-20261215-agnostico-v4",
+  "reviewer": "Instruction Reviewer",
+  "assessment_status": "PARTIAL",
+  "score": 66,
+  "risk_level": "HIGH",
+  "findings": [
+    {
+      "severity": "ERROR",
+      "category": "CONTRADICCION_INTERNA",
+      "message": "La condicion de parada de reintento del Paso 6 es incompatible con el esquema que obliga a validar: registrar la cifra en desacuerdo como 'No declarado' viola el tipo integer exigido en metricas, de modo que la comprobacion nunca puede superarse y la regla 'la etapa no se cierra hasta pasar las dos comprobaciones' queda en un bloqueo sin salida.",
+      "evidence": "SKILL.md linea 115: 'si persiste tras 3 intentos, emite el plan como borrador y registra la cifra en desacuerdo como No declarado. La etapa no se cierra hasta pasar las dos comprobaciones.'; assets/plan-schema.json lineas 207-219: metricas.total_in_scope/total_out_of_scope/total_riesgos/riesgos_criticos con 'type': 'integer' (sin union con string)."
+    },
+    {
+      "severity": "WARNING",
+      "category": "CONTRADICCION_INTERNA",
+      "message": "Los criterios de salida del Paso 5 divergen de los de la plantilla obligatoria 5.3 en tres puntos medibles: prioridad vs severidad, mitigacion aceptada vs verificada, y un criterio (flakiness) presente solo en la plantilla.",
+      "evidence": "SKILL.md lineas 103-106 ('100% de los casos de prueba de prioridad Alta ejecutados'; 'riesgos ... mitigados o con plan de contingencia aceptado'; 4 criterios) frente a lineas 184-188 de la plantilla mandatoria ('100% de pruebas de severidad Alta ejecutadas'; 'riesgos Criticos con mitigacion verificada'; 5 criterios con flakiness_max). Linea 121 exige seguir la plantilla 'rigurosamente'."
+    },
+    {
+      "severity": "WARNING",
+      "category": "CONTRADICCION_INTERNA",
+      "message": "El criterio de suspension usa terminologia distinta entre el paso y la plantilla obligatoria ('defecto bloqueante' vs 'defecto critico') para el mismo umbral del 30%, lo que permite dos interpretaciones del disparador.",
+      "evidence": "SKILL.md linea 97: 'Existencia de un defecto bloqueante que impida el avance en mas del 30% del alcance In-Scope'; linea 180 (plantilla 5.2): 'Bloqueo de mas del 30% del alcance In-Scope ... por defecto critico o caida/inestabilidad del entorno > 2 horas'."
+    },
+    {
+      "severity": "WARNING",
+      "category": "CONDICIONES_DE_PARADA",
+      "message": "Dos condiciones de cierre de etapa conviven sin definir su relacion: el Paso 6 exige pasar dos comprobaciones de validacion, mientras que la regla transversal exige dictamen PASS de qa-quality-gate como 'unico estado que habilita' el cierre. No se indica si el gate es obligatorio en toda ejecucion o solo cuando falta una decision.",
+      "evidence": "SKILL.md linea 34 ('la etapa queda detenida hasta que qa-quality-gate emita dictamen PASS (habilita_diseno: true), unico estado que habilita derivar a qa-diseno') vs lineas 112-115 ('Generar el archivo Markdown y el JSON ... y validarlos antes de declarar la etapa cerrada')."
+    },
+    {
+      "severity": "WARNING",
+      "category": "COMPLETITUD",
+      "message": "No existe condicion de parada ni instruccion de contingencia para la ausencia de la entrada principal: solo los insumos 2-4 se declaran opcionales con 'No declarado'; si falta el Documento de Alcance / Requisitos Analizados, el Paso 1 no define si se detiene la ejecucion o que hacer.",
+      "evidence": "SKILL.md lineas 35-40: entrada 1 descrita como 'Documento de entrada principal' sin clausula de ausencia; lineas 53-57 (Paso 1) inician con 'Leer el documento de requisitos o analisis de entrada' sin validar su existencia ni detenerse."
+    },
+    {
+      "severity": "WARNING",
+      "category": "AMBIGUEDAD",
+      "message": "El parrafo 'Reglas de Oro del Taller' contiene un referente ambiguo ('registralo como No declarado' no dice que registrar) y una dependencia externa no resoluble: exige leer rules/AGENTS.md en la raiz del repositorio, pero si no esta disponible solo ordena registrarlo como No declarado mientras a su vez afirma que incumplir esas reglas impide cerrar la etapa, dejando comportamiento indefinido.",
+      "evidence": "SKILL.md lineas 33-34: 'leyelo al iniciar esta etapa ... si no esta disponible, registralo como No declarado. Incumplirlas = la etapa no se cierra' sin definir donde se registra ni que hacer con reglas ilegibles."
+    },
+    {
+      "severity": "WARNING",
+      "category": "TESTABILIDAD",
+      "message": "La convencion de IDs y el esquema limitan cada coleccion a 99 elementos y las instrucciones no cubren el desbordamiento (>= 100 items), lo que invalidaria el JSON sin existir una ruta de correccion declarada.",
+      "evidence": "SKILL.md linea 77: 'Convencion de ID: RSK-01, RSK-02, etc.'; assets/plan-schema.json lineas 67, 95 y 122: patterns '^SCP-\\d{2}$', '^OOS-\\d{2}$', '^RSK-\\d{2}$' (exactamente dos digitos)."
+    },
+    {
+      "severity": "WARNING",
+      "category": "CONTRADICCION_INTERNA",
+      "message": "La plantilla obligatoria pide listar 'Casos de Prueba Disenados' como entregable de QA mientras el guardrail 1 prohibe disenarlos en esta etapa, sin aclarar si la fila documenta entregables del ciclo o producidos por este paso.",
+      "evidence": "SKILL.md linea 200 (seccion 6 de la plantilla): 'Entregables de QA | Plan de Pruebas, Casos de Prueba Disenados, Reporte de Ejecucion y Metricas' frente a linea 22: 'PROHIBIDO DISENAR CASOS DE PRUEBA ... Esas actividades corresponden exclusivamente a la etapa de Diseno (qa-diseno)'."
+    },
+    {
+      "severity": "INFO",
+      "category": "REDUNDANCIA",
+      "message": "La plantilla y el esquema estan duplicados por completo dentro de SKILL.md ademas de sus assets, con regla de precedencia declarada solo para el esquema; la afirmacion de copia identica es textualmente inexacta en el esquema (solo igualdad semantica, formato distinto).",
+      "evidence": "Diffs: bloque de plantilla SKILL.md lineas 124-201 identico a assets/plan-template.md salvo finales de linea; bloque de esquema SKILL.md lineas 211-312 identico en contenido JSON a assets/plan-schema.json pero con formato comprimido. Linea 208 declara 'copia identica ... prevalece assets/plan-schema.json'; la linea 121 no declara precedencia equivalente para la plantilla."
+    },
+    {
+      "severity": "INFO",
+      "category": "ESTRUCTURA",
+      "message": "Tres esquemas de numeracion coexisten (Pasos 1-6, encabezados de nivel superior '1.' y '2.', y secciones de la plantilla 2.1/2.2/3), lo que vuelve ambiguas las referencias cruzadas usadas en las reglas de validacion.",
+      "evidence": "SKILL.md linea 51 'Pipeline ... (6 Pasos Deterministas)', lineas 119 y 206 '## 1. Plantilla de Salida' y '## 2. Esquema de Salida JSON', y linea 113 con referencias a 'la Seccion 2.1', 'Seccion 2.2' y 'Seccion 3' que apuntan a la plantilla embebida."
+    },
+    {
+      "severity": "INFO",
+      "category": "ORDEN_DE_PASOS",
+      "message": "Solo existe un punto de verificacion al final del pipeline: no hay autoverificacion intermedia entre los Pasos 1-5, por lo que un error de conteo de filas o de IDs se detecta unicamente en el Paso 6, maximizando los reintentos.",
+      "evidence": "SKILL.md lineas 51-115: los Pasos 1 a 5 (lineas 53-106) no incluyen comprobaciones; la unica validacion esta en el Paso 6 punto 4 (lineas 112-115) con concordancia numerica y validacion de esquema."
+    },
+    {
+      "severity": "INFO",
+      "category": "DESCRIPTION_QUALITY",
+      "message": "La description cumple limite y tono imperativo, pero incorpora rutas de assets internos, detalle de implementacion que no mejora el disparador segun la referencia.",
+      "evidence": "SKILL.md lineas 4-9: description de 662 caracteres (limite 1024 segun reference/skill_description.md) que menciona 'plan-template.md' y 'plan-schema.json' en lugar de concentrarse en la intencion del usuario."
+    }
+  ],
+  "recommendations": [
+    "Unificar la redaccion de los criterios de salida entre el Paso 5 y la seccion 5.3 de la plantilla (prioridad o severidad, mitigacion verificada vs aceptada) e incorporar el criterio de flakiness en ambos lugares.",
+    "Sustituir 'defecto bloqueante' por 'defecto critico' en el criterio de suspension del Paso 5 para igualar la seccion 5.2 de la plantilla.",
+    "Redefinir el fallback tras 3 intentos para que no exija escribir 'No declarado' en campos integer del esquema (por ejemplo, emitir borrador sin cerrar la etapa y dejar el campo fuera del alcance de la validacion).",
+    "Declarar de forma explicita si el dictamen PASS de qa-quality-gate es requisito de cierre en toda ejecucion o solo cuando falta una decision, y como se relaciona con las dos comprobaciones del Paso 6.",
+    "Anadir una condicion de parada para la ausencia del documento de entrada principal (detener y pedirlo, o marcarlo como No declarado con consecuencia definida).",
+    "Aclarar el referente de 'registralo como No declarado' en las Reglas de Oro y el comportamiento cuando rules/AGENTS.md no esta disponible.",
+    "Cubrir el caso de mas de 99 items por coleccion o declarar el limite de 99 y su consecuencia sobre la validacion.",
+    "Aclarar que la fila de entregables de la seccion 6 documenta el ciclo completo y no la produccion de casos en esta etapa.",
+    "Declarar la precedencia de la plantilla embebida frente a assets/plan-template.md, igual que ya se hace con el esquema, y reducir la duplicacion para evitar divergencias futuras.",
+    "Anadir un punto de autoverificacion tras los Pasos 2, 3 y 5 (conteo de filas e IDs) antes de llegar al Paso 6."
+  ],
+  "resource_consumption": {
+    "input_tokens": 16500,
+    "output_tokens": 3800,
+    "total_tokens": 20300,
+    "execution_time_seconds": 260
+  },
+  "assessment_artifact": "framework-assessment/qa-planificacion-assessment/instruction-review.json"
+}

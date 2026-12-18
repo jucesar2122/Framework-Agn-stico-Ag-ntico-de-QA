@@ -1,0 +1,111 @@
+{
+  "trace_id": "trz-20261215-agnostico-v4",
+  "reviewer": "QA Reviewer",
+  "assessment_status": "PARTIAL",
+  "score": 83,
+  "risk_level": "MEDIUM",
+  "findings": [
+    {
+      "severity": "WARNING",
+      "category": "CONTEXT_EFFICIENCY",
+      "message": "El esquema JSON completo está incrustado en SKILL.md duplicando assets/retro-schema.json (~160 líneas), sin declarar cuál es la fuente de verdad del esquema; a diferencia de la plantilla Markdown, el bloque embebido no declara sincronía ni mecanismo de verificación, lo que riesga divergencia entre ambas copias y consumo innecesario de contexto en cada activación.",
+      "evidence": "SKILL.md líneas 169-331 (sección '## 5. Esquema de Salida JSON (assets/retro-schema.json)' con el objeto JSON completo) frente a línea 47 (salida validada contra 'assets/retro-schema.json'); assets/retro-schema.json existe en la skill (verificado por existencia)."
+    },
+    {
+      "severity": "WARNING",
+      "category": "CONTEXT_EFFICIENCY",
+      "message": "La plantilla Markdown completa se duplica dentro de SKILL.md bajo la promesa de estar 'sincronizada', pero no se define ningún mecanismo verificable de sincronía; dos fuentes potenciales de verdad para la sección de salida aumentan el riesgo de instrucciones contradictorias si divergen.",
+      "evidence": "SKILL.md líneas 99-165 (sección '## 4. Plantilla de Salida' con el bloque ```markdown completo) y línea 101 ('Fuente de verdad: assets/retro-template.md; ... El bloque siguiente es una copia de referencia sincronizada con el asset')."
+    },
+    {
+      "severity": "WARNING",
+      "category": "EXECUTION_DETERMINISM",
+      "message": "La métrica flakiness_rate no tiene fórmula completamente especificada: se define el numerador ('pruebas que requirieron reintento') pero no el denominador (¿pruebas ejecutadas en el ciclo? ¿suites? ¿casos únicos?), por lo que dos implementadores podrían producir valores distintos para el mismo ciclo; el esquema sólo restringe el rango 0-100.",
+      "evidence": "SKILL.md línea 59 ('Índice de Flakiness del ciclo (flakiness_rate): Porcentaje de pruebas que requirieron reintento.') frente a líneas 207-212 del esquema embebido (sólo 'type': ['number','null'], 'minimum': 0, 'maximum': 100)."
+    },
+    {
+      "severity": "WARNING",
+      "category": "EXECUTION_DETERMINISM",
+      "message": "El criterio de selección del Paso 5 no es reproducible: ordenar por 'mayor impacto en calidad o velocidad y menor esfuerzo' no define la prioridad combinada ni una cuantificación de impacto/esfuerzo, y el relleno con 'los ítems de mayor prioridad del inventario de deuda técnica' aplica un concepto de prioridad que el Paso 4 nunca define (sólo clasifica categorías, no puntúa ni ordena).",
+      "evidence": "SKILL.md línea 81 (Paso 5: 'ordenar los candidatos por mayor impacto en calidad o velocidad y menor esfuerzo, e incluir las 5 primeras; ... completar hasta 3 con los ítems de mayor prioridad del inventario de deuda técnica') frente a líneas 73-78 (Paso 4: clasificación sin regla de priorización)."
+    },
+    {
+      "severity": "WARNING",
+      "category": "EXECUTION_DETERMINISM",
+      "message": "Comportamiento por defecto indefinido para la entrada opcional ausente en el Paso 2: si el reporte de la Etapa 6 no contiene defectos con severidad crítica o bloqueante, la selección determinista queda vacía y no se especifica si la sección RCA del informe se omite, se sustituye o exige una incidencia mínima, pese a que la plantilla presupone al menos una incidencia analizada.",
+      "evidence": "SKILL.md línea 64 (selección: 'todos los defectos con severidad crítica o bloqueante ... si el total supera 5, los 5 de mayor severidad') frente a líneas 143-150 (plantilla '### 4.1. Incidencia Analizada: [Descripción del Fallo Relevante]' sin rama para selección vacía)."
+    },
+    {
+      "severity": "WARNING",
+      "category": "OUTPUT_CONTRACT",
+      "message": "El contrato de salida del informe Markdown no tiene estrategia de verificación: sólo resumen-retro.json se valida de forma explícita contra el esquema con bucle de corrección, mientras que las secciones obligatorias de retrospectiva-calidad.md no tienen criterio de aceptación ni validación de presencia, dejando el .md sin garantía objetiva de completitud.",
+      "evidence": "SKILL.md línea 95 ('Validar resumen-retro.json contra assets/retro-schema.json ... no se cierra la etapa con un JSON inválido') sin contraparte análoga para el .md definido en líneas 45 y 99-165."
+    },
+    {
+      "severity": "WARNING",
+      "category": "CONTRACT_COHERENCE",
+      "message": "Inconsistencia entre instrucción y contrato: se ordena volcar la 'eficacia de detección temprana' en metricas_ciclo, pero el esquema no declara ningún campo para esa métrica (sólo los contadores defectos_shift_left/defectos_ejecucion y el resto de métricas), por lo que la instrucción no es satisfacible sin violar o extender el contrato.",
+      "evidence": "SKILL.md línea 57-58 ('Cada métrica se vuelca en metricas_ciclo ... Eficacia de detección temprana: % de defectos atrapados ...') frente a líneas 197-232 del esquema (required de metricas_ciclo: flakiness_rate, defectos_shift_left, defectos_ejecucion, lead_time_dias, cumplimiento_criterios_salida)."
+    },
+    {
+      "severity": "INFO",
+      "category": "CONTEXT_QUALITY",
+      "message": "Numeración de secciones huérfana en el documento: existen '## 4. Plantilla de Salida' y '## 5. Esquema de Salida JSON' sin secciones 1-3 numeradas previas (el cuerpo usa encabezados sin número: Rol y Alcance, Reglas de Oro, Entradas, Salidas, Pipeline), lo que dificulta las referencias cruzadas internas y la auditoría de evidencias.",
+      "evidence": "SKILL.md línea 99 ('## 4. Plantilla de Salida') y línea 169 ('## 5. Esquema de Salida JSON'), contrastadas con encabezados sin numerar en líneas 12, 30, 33, 43 y 53."
+    },
+    {
+      "severity": "INFO",
+      "category": "REFERENCE_USAGE",
+      "message": "La referencia transversal incluye una ruta absoluta hardcodeada junto a la ruta relativa, redundante y frágil ante cualquier reclonación o movimiento del framework; la ruta relativa ya es suficiente con la condición de carga existente.",
+      "evidence": "SKILL.md línea 31 ('Ruta resoluble desde esta carpeta: ../../rules/AGENTS.md (raíz del framework: C:\\Framework agnostico agentico\\rules\\AGENTS.md)')."
+    },
+    {
+      "severity": "INFO",
+      "category": "HALLUCINATION_PREVENTION",
+      "message": "Fortaleza observable: la skill define mecanismos sólidos anti-alucinación — política de dato ausente con doble representación verificable (null en JSON / 'No declarado' en MD), condición de parada explícita que prohíbe fabricar o estimar datos de entrada faltantes, y regla de evidencia 'Healer' que exige revisar el diff antes de aceptar un test como reparado.",
+      "evidence": "SKILL.md línea 25 (Guardrail 4), línea 39 (condición de parada: 'no se fabrican ni se estiman datos'), línea 32 (regla Healer: 'revisar TODO LO QUE CAMBIO en el diff y confirmar que no se debilitaron aserciones'), línea 92-93 (cierre con tolerancia 0)."
+    }
+  ],
+  "recommendations": [
+    "Declarar assets/retro-schema.json como fuente de verdad y reducir el bloque embebido en SKILL.md a los campos obligatorios, la regla if/then y la validación, eliminando ~160 líneas duplicadas.",
+    "Eliminar la plantilla Markdown completa de SKILL.md (delegar en assets/retro-template.md con su condición de carga) o añadir una instrucción verificable de comprobación de sincronía entre copia y asset.",
+    "Especificar la fórmula completa de flakiness_rate con numerador y denominador explícitos (por ejemplo: pruebas que requirieron reintento / pruebas ejecutadas en el ciclo), así como el redondeo y la unidad de salida.",
+    "Definir una regla de orden determinista para el Paso 5: cuantificar o jerarquizar impacto vs. esfuerzo (p. ej. orden lexicográfico por impacto descendente y luego esfuerzo ascendente) y crear una prioridad explícita (score o ranking) para los ítems del inventario de deuda técnica del Paso 4.",
+    "Añadir el caso por defecto del Paso 2 para selección vacía (sin defectos críticos/bloqueantes): indicar si la sección RCA se omite, se rellena con 'No declarado' permitido o exige una incidencia alternativa de mayor severidad.",
+    "Extender la validación de cierre al informe Markdown: lista de secciones obligatorias (1-6) con verificación de presencia antes de dar la etapa por cerrada, análoga a la validación del JSON.",
+    "Reconciliar la instrucción de volcado de la eficacia de detección temprana con el esquema: o bien añadir el campo derivado en metricas_ciclo, o bien indicar que se calcula a partir de defectos_shift_left y defectos_ejecucion sin volcado propio.",
+    "Re-numerar las secciones del documento de forma correlativa (1..N) para eliminar las secciones 4 y 5 huérfanas y estabilizar las referencias cruzadas.",
+    "Retirar la ruta absoluta hardcodeada de rules/AGENTS.md y conservar únicamente la ruta relativa con su condición de carga y fallback."
+  ],
+  "resource_consumption": {
+    "input_tokens": 27500,
+    "output_tokens": 4800,
+    "total_tokens": 32300,
+    "execution_time_seconds": 265
+  },
+  "assessment_artifact": "framework-assessment/qa-retro-assessment/qa-review.json",
+  "qa_review": {
+    "score_breakdown": {
+      "clarity": 82,
+      "completeness": 84,
+      "testability": 86
+    },
+    "specific_assessment": {
+      "context_quality": {
+        "score": 78
+      },
+      "hallucination_prevention": {
+        "score": 93
+      },
+      "output_contract": {
+        "score": 85
+      },
+      "evaluation_methodology": {
+        "score": 80
+      },
+      "overall_testability": {
+        "score": 86
+      }
+    }
+  }
+}

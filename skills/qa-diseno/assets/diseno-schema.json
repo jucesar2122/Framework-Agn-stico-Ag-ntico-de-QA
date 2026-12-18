@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DisenoResumen",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "proyecto",
+    "modulo",
+    "fecha",
+    "presentado_por",
+    "fecha_presentacion",
+    "decision_hitl",
+    "estado_diseno",
+    "ids_rtm",
+    "ids_casos",
+    "escenarios_aprobados",
+    "localizaciones_no_declaradas",
+    "listo_para_implementacion"
+  ],
+  "properties": {
+    "proyecto": { "type": "string", "minLength": 1 },
+    "modulo": { "type": "string", "minLength": 1 },
+    "fecha": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "Fecha del entorno, AAAA-MM-DD. Nunca No declarado." },
+    "presentado_por": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Quien entrega el diseno. No es un valor de decision_hitl."
+    },
+    "fecha_presentacion": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "Fecha del entorno, AAAA-MM-DD. Nunca No declarado." },
+    "decision_hitl": {
+      "type": "string",
+      "enum": ["APROBADO", "RECHAZADO CON OBSERVACIONES", "Pendiente"],
+      "description": "Unico conjunto permitido para la columna Decision. No admite otros textos."
+    },
+    "estado_diseno": {
+      "type": "string",
+      "enum": [
+        "APROBADO",
+        "RECHAZADO CON OBSERVACIONES",
+        "Borrador — Pendiente de Aprobación Humana"
+      ]
+    },
+    "aprobador": { "type": "string", "minLength": 1 },
+    "fecha_decision": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "ids_rtm": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^TC-\\d{3}$" },
+      "description": "TC-XXX de la RTM, seccion 4. Tras la correccion 2 puede diferir de ids_casos mientras listo_para_implementacion sea false. Una correccion copia un TC-XXX que ya esta en la fuente; no inventa, no borra y no renumera."
+    },
+    "ids_casos": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^TC-\\d{3}$" },
+      "description": "IDs de la seccion 5."
+    },
+    "escenarios_aprobados": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^TC-\\d{3}$" },
+      "description": "Cuando decision_hitl es APROBADO, los mismos TC-XXX que ids_rtm: pasaron de Pendiente a Si. Si la decision no es APROBADO, la lista queda vacia y la trazabilidad sigue en ids_rtm."
+    },
+    "automatizar_no": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^TC-\\d{3}$" },
+      "description": "TC-XXX con Automatizar (HITL) = No. Solo si decision_hitl es RECHAZADO CON OBSERVACIONES, el humano nombro ese TC-XXX y no_listo_motivo registra el motivo de ese humano. Quien disena no llena esta lista. Vacia o ausente si ninguna celda es No."
+    },
+    "localizaciones_no_declaradas": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^TC-\\d{3}$" },
+      "description": "TC-XXX cuyo Mecanismo de Localizacion es No declarado. Si la lista tiene elementos, decision_hitl no es APROBADO y listo_para_implementacion es false."
+    },
+    "listo_para_implementacion": { "type": "boolean" },
+    "no_listo_motivo": { "type": "string", "minLength": 1 }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "decision_hitl": { "const": "APROBADO" } },
+        "required": ["decision_hitl"]
+      },
+      "then": {
+        "required": ["aprobador", "fecha_decision"],
+        "properties": {
+          "estado_diseno": { "const": "APROBADO" },
+          "listo_para_implementacion": { "const": true },
+          "localizaciones_no_declaradas": { "maxItems": 0 },
+          "automatizar_no": { "maxItems": 0 },
+          "escenarios_aprobados": {
+            "minItems": 1,
+            "description": "No vacio. Los mismos TC-XXX que ids_rtm: son los escenarios que pasaron de Pendiente a Si."
+          }
+        },
+        "not": { "required": ["no_listo_motivo"] }
+      }
+    },
+    {
+      "if": {
+        "properties": { "decision_hitl": { "const": "RECHAZADO CON OBSERVACIONES" } },
+        "required": ["decision_hitl"]
+      },
+      "then": {
+        "required": ["aprobador", "fecha_decision", "no_listo_motivo"],
+        "properties": {
+          "estado_diseno": { "const": "RECHAZADO CON OBSERVACIONES" },
+          "listo_para_implementacion": { "const": false },
+          "escenarios_aprobados": { "maxItems": 0 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "decision_hitl": { "const": "Pendiente" } },
+        "required": ["decision_hitl"]
+      },
+      "then": {
+        "required": ["no_listo_motivo"],
+        "properties": {
+          "estado_diseno": { "const": "Borrador — Pendiente de Aprobación Humana" },
+          "listo_para_implementacion": { "const": false },
+          "escenarios_aprobados": { "maxItems": 0 },
+          "automatizar_no": { "maxItems": 0 }
+        }
+      }
+    }
+  ]
+}

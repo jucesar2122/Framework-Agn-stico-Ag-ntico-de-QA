@@ -3,7 +3,9 @@
 > **Estado:** Congelado y validado para evaluación (**21/12/2026**)  
 > **Enfoque:** Agnóstico al stack y al dominio (configurado por proyecto vía `.agent/cycle.config.yaml`)
 
-Este repositorio contiene un framework de orquestación y *skills* para ciclos de aseguramiento de calidad (QA) basados en agentes, diseñado bajo estándares **ISTQB / IEEE 829 / ISO 29119**, trazabilidad estricta y criterios de oráculo deterministas.
+Paquete de agentes y skills para correr un ciclo de QA sobre un proyecto cualquiera. El dominio, la URL y el stack viven en el proyecto que lo usa. Este repositorio no trae casos de un producto concreto.
+
+Está diseñado bajo estándares **ISTQB / IEEE 829 / ISO 29119**, con trazabilidad estricta y criterios de oráculo deterministas.
 
 ---
 
@@ -40,15 +42,21 @@ Todos los riesgos **`HIGH`** fueron eliminados. Las tres *skills* del núcleo va
 *Nota sobre `eval 4` de `qa-reporte`:* Regenerado bajo el contrato vigente (8/8 PASS, 0 errores de esquema), con `pass_rate_min` y `flakiness_max` en `origen: "no_declarado"` y sin valores por defecto inventados (`95` / `2`).  
 *Nota sobre `qa-implementacion`:* Se limpiaron las menciones fijas a herramientas de ejemplo en `SKILL.md`, se normalizó `intent` a `PARTIAL` / `MEDIUM` y se añadieron notas operativas de causa y revisión de vecinos sin alterar la ecuación de conciliación (`N = M + X`) ni la regla binaria de `listo_para_ejecucion`.
 
+El cierre del 21/12 cubre ese núcleo. El resto del ciclo sigue con los hallazgos de `framework-assessment/`.
+
 ---
 
 ## 3. Estructura Principal
 
-* `rules/AGENTS.md` — Reglas globales de orquestación, compuertas (`qa-quality-gate`), conflicto de oráculos y reglas de oro (*Planner, Generator, Healer*).
-* `skills/qa-diseno/` — Plan de pruebas, técnicas ISTQB, matriz RTM, gate humano (`Automatizar (HITL)`) y `assets/diseno-schema.json`.
-* `skills/qa-implementacion/` — Traducción a código automatizado, verificación estática, manifiesto de conciliación y `assets/implementacion-schema.json`.
-* `skills/qa-reporte/` — Consolidación de métricas, clasificación de defectos, dictamen determinista (*Go / No-Go*), custodia en Markdown y `assets/reporte-schema.json`.
-* `agents/` — Definición de agentes del ciclo (incluyendo `qa-automation-engineer.md`).
+* `plugin.json` — manifiesto del bundle.
+* `rules/AGENTS.md` — Reglas globales de orquestación, compuertas (`qa-quality-gate`), conflicto de oráculos y reglas de oro (*Planner, Generator, Healer*). Separación entre framework y proyecto, política `No declarado` y anti-falso verde.
+* `agents/` — 4 agentes principales y 7 subagentes. Incluye `qa-automation-engineer.md`. El orquestador no diseña casos ni escribe código de pruebas.
+* `skills/` — 10 skills del ciclo: `qa-analisis`, `qa-planificacion`, `qa-refinamiento`, `qa-quality-gate`, `qa-diseno`, `qa-implementacion`, `qa-ejecucion`, `qa-reporte`, `qa-retro`, `qa-mantenimiento`. Cada una declara sus salidas en `assets/` cuando tiene plantilla o esquema.
+  * `skills/qa-diseno/` — Plan de pruebas, técnicas ISTQB, matriz RTM, gate humano (`Automatizar (HITL)`) y `assets/diseno-schema.json`.
+  * `skills/qa-implementacion/` — Traducción a código automatizado, verificación estática, manifiesto de conciliación y `assets/implementacion-schema.json`.
+  * `skills/qa-reporte/` — Consolidación de métricas, clasificación de defectos, dictamen determinista (*Go / No-Go*), custodia en Markdown y `assets/reporte-schema.json`.
+* `templates/cycle.config.template.yaml` — plantilla de configuración. Los campos de proyecto quedan en `NOMBRE_DEL_PROYECTO` hasta que se copian a un proyecto. El catálogo de `stack` es `playwright-typescript`, `selenium-java` o `api-rest`; no hay un stack fijado por defecto.
+* `Guía General de Orquestación del Ecosistema.md` — guía de orquestación. El orquestador arranca aunque ese archivo no esté en el proyecto.
 * `framework-assessment/` — Evidencia vigente de evaluación (`assessment-summarizer.json` y reportes `skill-quality-report.md`).
 
 ---
@@ -63,7 +71,19 @@ python -c "import json,jsonschema; [jsonschema.Draft7Validator.check_schema(json
 
 ---
 
-## 5. Evolución Post-Evaluación (Roadmap)
+## 5. Cómo usarlo en un proyecto nuevo
+
+1. Crea `.agent/` en la raíz del proyecto.
+2. Copia ahí `agents/`, `skills/`, `rules/AGENTS.md` y, si quieres la guía, `Guía General de Orquestación del Ecosistema.md`.
+3. Copia `templates/cycle.config.template.yaml` a `.agent/cycle.config.yaml` y rellena `name`, `target_url` y `stack` (`playwright-typescript`, `selenium-java` o `api-rest`).
+4. Los artefactos del ciclo (`plan-pruebas.md`, matriz, casos, `state.md`, reportes) se escriben en `docs/qa-cycle/` del proyecto. Este framework no los guarda.
+5. Arranca con el orquestador, por ejemplo: «Ejecuta qa-orchestrator leyendo .agent/cycle.config.yaml sobre esta historia de usuario».
+
+Si falta `cycle.config.yaml` o un campo obligatorio, el orquestador se detiene y espera el dato. No lo inventa.
+
+---
+
+## 6. Evolución Post-Evaluación (Roadmap)
 
 Las siguientes prácticas se mantienen fuera del alcance congelado del 21/12 para no introducir ruido en los esquemas actuales:
 * Mutación controlada de un bug de regla de negocio en rama descartable para validar sensibilidad de la suite.

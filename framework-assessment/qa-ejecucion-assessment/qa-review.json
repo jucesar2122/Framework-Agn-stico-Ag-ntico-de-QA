@@ -1,0 +1,136 @@
+{
+  "trace_id": "trz-20261215-agnostico-v4",
+  "reviewer": "QA Reviewer",
+  "assessment_status": "PARTIAL",
+  "score": 83,
+  "risk_level": "MEDIUM",
+  "findings": [
+    {
+      "severity": "WARNING",
+      "category": "PROGRESSIVE_DISCLOSURE",
+      "message": "El esquema JSON se incrusta completo en SKILL.md (espejo de ~90 líneas) pese a que la propia skill declara como principio no duplicar material referenciable para evitar divergencia; es duplicación de contexto que compite por tokens y crea dos fuentes de verdad.",
+      "evidence": "SKILL.md líneas 112-114 (\">Fuente canónica: assets/ejecucion-schema.json ... El bloque siguiente es un espejo idéntico del archivo; ante cualquier cambio, actualizar ambas copias en la misma edición\") frente a la línea 108, donde para la plantilla sí se aplica el principio contrario (\"no se incrusta aquí para evitar una copia que pueda divergir\"); bloque embebido en líneas 116-205. Verificado que hoy ambas copias son idénticas (comparación byte a byte contra assets/ejecucion-schema.json)."
+    },
+    {
+      "severity": "WARNING",
+      "category": "OUTPUT_CONTRACT",
+      "message": "Raíz de las carpetas de evidencia inconsistente entre SKILL.md y su plantilla canónica: un implementador puede escribir los artefactos en dos ubicaciones distintas, rompiendo la reproducibilidad del contrato de salida.",
+      "evidence": "SKILL.md línea 53 (\"Capturas (`screenshots/`), trazas zip (`traces/`), videos (`videos/`)\") frente a assets/exec-template.md líneas 42-43 (\"Captura: `evidencias/screenshots/TC-003-failure.png`\", \"Traza Playwright: `evidencias/traces/TC-003-trace.zip`\"). Ninguna de las dos declara la raíz del proyecto respecto de la cual son relativas esas rutas."
+    },
+    {
+      "severity": "WARNING",
+      "category": "OBJECTIVE_CLARITY",
+      "message": "Criterio de aceptación ambiguo: la regla binaria exige evidencia para todo escenario del alcance, pero el esquema y la plantilla solo la exigen para FAILED; no se puede validar objetivamente si un PASSED cumple o no la condición 1.",
+      "evidence": "SKILL.md línea 209 (\"1. Todo escenario del alcance tiene resultado y evidencia.\") frente al esquema líneas 176-184 (el if/then solo exige `error_mensaje` y `evidencia_path` cuando `estado` = FAILED) y a assets/exec-template.md línea 30 (fila `TC-001` PASSED con columna Evidencia = \"—\")."
+    },
+    {
+      "severity": "WARNING",
+      "category": "EXECUTION_DETERMINISM",
+      "message": "El máximo de reintentos no está especificado (\"ej: 1 o 2 en CI\"), sin valor por defecto ni criterio de selección; el número de intentos condiciona directamente la clasificación FLAKY, por lo que dos ejecutadores pueden producir estados distintos para la misma corrida.",
+      "evidence": "SKILL.md línea 26 (guardrail 4: \"Los reintentos deben limitarse a un máximo controlado (ej: 1 o 2 en CI)\"); línea 87 (definición de FLAKY: \"Falló en el primer intento pero pasó en el reintento\"); esquema línea 172 (`intentos` solo declara `type: integer`, sin `minimum`/`maximum`). No se define el estado de un caso que falla intento 1, pasa intento 2 y vuelve a fallar en un tercer intento."
+    },
+    {
+      "severity": "WARNING",
+      "category": "OUTPUT_CONTRACT",
+      "message": "No se declara el directorio de destino de los artefactos de salida; el contrato define nombres de archivo y carpetas de evidencia pero no dónde se escriben, dejando la ubicación a criterio del ejecutor.",
+      "evidence": "SKILL.md línea 52 (\"Informe Técnico de Ejecución (`EXEC-[FECHA]-[PERFIL].md`)\") y línea 54 (\"Resumen Estructurado en JSON (`resumen-ejecucion.json`)\"); ninguna sección (líneas 50-56 Salidas, ni Pasos 1-6) indica ruta o directorio de escritura."
+    },
+    {
+      "severity": "INFO",
+      "category": "EXECUTION_DETERMINISM",
+      "message": "`duracion_segundos` no tiene fórmula de cálculo definida (punto de inicio/fin, si incluye pausas o abortos), por lo que el valor no es reproducible entre ejecuciones.",
+      "evidence": "SKILL.md línea 134 (\"\\\"duracion_segundos\\\": { \\\"type\\\": \\\"number\\\" }\"); línea 63 solo define el registro de \"fecha y hora de inicio (`AAAA-MM-DD HH:mm:ss`)\" sin instante final; plantilla línea 11 muestra \"Duración Total [X min Y seg]\" en otro formato."
+    },
+    {
+      "severity": "INFO",
+      "category": "OBJECTIVE_CLARITY",
+      "message": "El término \"alcance\" de la condición 1 de la regla binaria no está definido ni referenciado a una fuente concreta, lo que debilita la verificabilidad del criterio de aceptación principal.",
+      "evidence": "SKILL.md línea 209 (\"Todo escenario del alcance tiene resultado y evidencia.\"); el alcance se infiere de la Entrada 3 (líneas 39-44, perfil solicitado) y del manifest.md (línea 37), pero no hay definición explícita de \"alcance\" en el documento."
+    },
+    {
+      "severity": "INFO",
+      "category": "EXECUTION_DETERMINISM",
+      "message": "La condición de aborto por health check no especifica la periodicidad de los intentos, por lo que \"3 fallos consecutivos\" y \"2 minutos caído\" dependen de un intervalo no declarado.",
+      "evidence": "SKILL.md líneas 77 y 79 (\"El health check de `BASE_URL` falla 3 veces consecutivas.\", \"El entorno permanece caído más de 2 minutos seguidos.\"); no se indica frecuencia del ping ni relación entre ambos umbrales (si el intervalo es >40 s, ambos umbrales se alcanzan a la vez)."
+    },
+    {
+      "severity": "INFO",
+      "category": "OUTPUT_CONTRACT",
+      "message": "El campo `fecha_inicio` no lleva `pattern` de formato en el esquema, aunque la skill sí fija un formato para el informe; la validación JSON Schema no detectaría un formato de fecha incorrecto.",
+      "evidence": "SKILL.md línea 134 (\"\\\"fecha_inicio\\\": { \\\"type\\\": \\\"string\\\" }\" sin `pattern`) frente a línea 63 (\"fecha y hora de inicio (`AAAA-MM-DD HH:mm:ss`)\"), formato que solo aparece en la plantilla línea 10."
+    },
+    {
+      "severity": "INFO",
+      "category": "OVERALL_TESTABILITY",
+      "message": "La skill no incluye evals ni fixtures propios, por lo que su comportamiento no puede verificarse de forma automatizada por otro revisor (a diferencia de otras skills del mismo framework que sí disponen de `evals/`).",
+      "evidence": "Inventario de `skills/qa-ejecucion/`: únicamente `SKILL.md`, `assets/exec-template.md` y `assets/ejecucion-schema.json`; no existe directorio `evals/` ni casos de prueba de referencia. SKILL.md no contiene sección de criterios de aceptación de la propia skill más allá de la regla binaria (líneas 207-213)."
+    },
+    {
+      "severity": "INFO",
+      "category": "REFERENCE_USAGE",
+      "message": "La referencia transversal a `../../rules/AGENTS.md` §5 no define comportamiento si el archivo no existe, a diferencia de las Entradas 1, 2 y 4 que sí declaran condición de parada o carga condicionada.",
+      "evidence": "SKILL.md líneas 32 y 46 (\"leer antes de iniciar la etapa\", \"ruta resoluble desde esta carpeta\"); comparar con línea 37 (\"si no existe → condición de parada en el Paso 1\"), línea 45 (\"se cargan solo si existen\") y línea 80 (fallback \"si no existe, aplicar solo las condiciones anteriores\"). Ruta verificada como existente en el repositorio (rules/AGENTS.md)."
+    },
+    {
+      "severity": "INFO",
+      "category": "OUTPUT_CONTRACT",
+      "message": "El patrón de identificador de caso es rígido a exactamente 3 dígitos, por lo que rechazaría legítimamente identificadores de 4 dígitos sin que la skill declare esa restricción como límite de negocio.",
+      "evidence": "SKILL.md línea 166 (\"\\\"pattern\\\": \\\"^TC-\\\\d{3}$\\\"\") frente a línea 33, que solo habla de `TC-XXX` en TRACE-MATRIX.md; no se documenta el techo de 999 casos ni el comportamiento si el manifiesto usa otro formato."
+    },
+    {
+      "severity": "INFO",
+      "category": "OUTPUT_CONTRACT",
+      "message": "El formato de `[FECHA]` en el nombre del informe no está definido en SKILL.md; solo se deduce de la plantilla, con una convención distinta a la fecha de metadatos.",
+      "evidence": "SKILL.md línea 52 (\"`EXEC-[FECHA]-[PERFIL].md`\") sin especificar formato; assets/exec-template.md línea 1 (\"[EXEC-YYYYMMDD-PERFIL]\", yyyymmdd sin guiones) frente a línea 63 de SKILL.md (\"`AAAA-MM-DD HH:mm:ss`\")."
+    },
+    {
+      "severity": "INFO",
+      "category": "STRENGTH",
+      "message": "Fortalezas verificadas: la skill es determinista en lo esencial y el contrato de salida es sólido; se registran como observación para que las correcciones no debiliten lo ya logrado.",
+      "evidence": "Fórmula de `pass_rate` completa con caso límite y redondeo (línea 97); clasificación de estados unívoca con enum en el esquema (líneas 84-88 y 169); regla binaria obligatoria vía allOf/if-then (líneas 195-203 y 207-213); guardrails anti-manipulación de resultados (líneas 23-26); 6 pasos con 5 condiciones de parada explícitas (líneas 64, 65, 74, 81, 100-101); carga condicionada de referencias con rutas resolubles (líneas 45, 46, 80, 96, 99); SKILL.md con 215 líneas y ~13.6 KB, dentro del límite recomendado."
+    }
+  ],
+  "recommendations": [
+    "Eliminar el esquejo inline del esquema (líneas 116-205) y cargar únicamente `assets/ejecucion-schema.json` en el Paso 6, aplicando a la validación el mismo principio ya usado para la plantilla en la línea 108; si se conserva el espejo, añadir una comprobación automática de equivalencia entre ambas copias.",
+    "Unificar la raíz de evidencias en un solo lugar: declarar en SKILL.md una convención única (por ejemplo `evidencias/screenshots|traces|videos/`) y corregir las líneas 53 de SKILL.md y 42-43 de `assets/exec-template.md` para que coincidan, indicando además la raíz del proyecto respecto de la cual son relativas.",
+    "Alinear la regla binaria con el esquema y la plantilla: decidir explícitamente si `evidencia_path` es obligatorio para `PASSED`, `FLAKY` y `SKIPPED`, y propagar la decisión a la línea 209, al if/then del esquema (líneas 176-184) y a la columna Evidencia de la plantilla.",
+    "Especificar el máximo de reintentos con valor por defecto y criterio de selección (por ejemplo `retries: 2` en CI y `0` en local), añadir `minimum`/`maximum` a `intentos` y definir el estado resultante de cada secuencia de intentos (incluido falla-pasa-falla).",
+    "Declarar el directorio de destino de `EXEC-*.md`, `resumen-ejecucion.json` y las carpetas de evidencia (relativo a la raíz del proyecto) en la sección Salidas del SKILL.md.",
+    "Definir la fórmula de `duracion_segundos` (instante final menos inicio, con o sin pausas) y añadir `pattern` de `fecha_inicio` (`AAAA-MM-DD HH:mm:ss`) al esquema.",
+    "Fijar la periodicidad del health check y relacionar los umbrales de \"3 fallos consecutivos\" y \"2 minutos caído\" para que las condiciones de aborto sean reproducibles.",
+    "Añadir una sección de criterios de aceptación verificables de la propia skill (checklist observable) y un directorio `evals/` con fixtures de corrida válida, inválida y con perfil de 0 casos.",
+    "Definir el comportamiento si `../../rules/AGENTS.md` no existe (continuar con aviso o condición de parada), igualando la claridad de las Entradas 1, 2 y 4.",
+    "Ampliar el patrón de `id_caso` (por ejemplo `^TC-\\d{3,}$`) o documentar explícitamente la restricción de 999 casos y el comportamiento ante identificadores fuera de formato."
+  ],
+  "resource_consumption": {
+    "input_tokens": 11200,
+    "output_tokens": 3600,
+    "total_tokens": 14800,
+    "execution_time_seconds": 300
+  },
+  "assessment_artifact": "framework-assessment/qa-ejecucion-assessment/qa-review.json",
+  "qa_review": {
+    "score_breakdown": {
+      "clarity": 84,
+      "completeness": 82,
+      "testability": 85
+    },
+    "specific_assessment": {
+      "context_quality": {
+        "score": 84
+      },
+      "hallucination_prevention": {
+        "score": 88
+      },
+      "output_contract": {
+        "score": 80
+      },
+      "evaluation_methodology": {
+        "score": 82
+      },
+      "overall_testability": {
+        "score": 85
+      }
+    }
+  }
+}

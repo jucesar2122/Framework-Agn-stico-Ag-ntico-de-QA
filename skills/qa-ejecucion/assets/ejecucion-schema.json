@@ -1,0 +1,88 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EjecucionResumen",
+  "type": "object",
+  "required": [
+    "proyecto",
+    "perfil",
+    "fecha_inicio",
+    "duracion_segundos",
+    "entorno",
+    "metricas",
+    "resultados_casos",
+    "listo_para_reporte"
+  ],
+  "properties": {
+    "proyecto": { "type": "string" },
+    "perfil": { "type": "string" },
+    "fecha_inicio": { "type": "string" },
+    "duracion_segundos": { "type": "number" },
+    "entorno": {
+      "type": "string",
+      "description": "URL o nombre del entorno ejecutado; 'No declarado' cuando la URL base o credenciales no estan declaradas (guardrail 3)."
+    },
+    "metricas": {
+      "type": "object",
+      "required": ["total", "passed", "failed", "flaky", "skipped", "pass_rate"],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "description": "Suma passed + failed + flaky + skipped."
+        },
+        "passed": { "type": "integer" },
+        "failed": { "type": "integer" },
+        "flaky": { "type": "integer" },
+        "skipped": { "type": "integer" },
+        "pass_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Tasa de Aprobacion = passed / (total - skipped) * 100, redondeada a 1 decimal; 0 si total - skipped = 0. FLAKY no cuenta como aprobacion."
+        }
+      }
+    },
+    "resultados_casos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id_caso", "estado", "duracion_ms", "intentos"],
+        "properties": {
+          "id_caso": { "type": "string", "pattern": "^TC-\\d{3}$" },
+          "estado": {
+            "type": "string",
+            "enum": ["PASSED", "FAILED", "FLAKY", "SKIPPED"]
+          },
+          "duracion_ms": { "type": "number" },
+          "intentos": { "type": "integer" },
+          "error_mensaje": { "type": "string" },
+          "evidencia_path": { "type": "string" }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": { "estado": { "const": "FAILED" } },
+              "required": ["estado"]
+            },
+            "then": { "required": ["error_mensaje", "evidencia_path"] }
+          }
+        ]
+      }
+    },
+    "listo_para_reporte": { "type": "boolean" },
+    "no_listo_motivo": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500,
+      "description": "Motivo por el que listo_para_reporte es false; obligatorio cuando listo_para_reporte es false (regla binaria via allOf con if/then)."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "listo_para_reporte": { "const": false } },
+        "required": ["listo_para_reporte"]
+      },
+      "then": { "required": ["no_listo_motivo"] }
+    }
+  ]
+}

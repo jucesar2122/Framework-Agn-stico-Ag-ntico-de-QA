@@ -1,0 +1,87 @@
+{
+  "skill_name": "qa-reporte",
+  "evaluation_method": {
+    "mechanical_validation": [
+      "Validar resumen-reporte.json contra assets/reporte-schema.json (JSON Schema draft-07). Si no valida, el eval queda reprobado.",
+      "Calcular pass_rate como (passed / total_ejecutadas) × 100 sin redondear, o 0 si total_ejecutadas es 0. La Regla 3 usa pass_rate >= pass_rate_min. La igualdad cumple la Regla 3.",
+      "Calcular flakiness_rate como (flaky / total_ejecutadas) × 100 sin redondear, o 0 si total_ejecutadas es 0. La Regla 2 usa flakiness_rate >= flakiness_max. La igualdad cae en la Regla 2."
+    ],
+    "pass_threshold": 1.0,
+    "pass_criteria": "Umbral 1.00: todas las aserciones de todos los evals deben ser verdaderas. Un dictamen con otro operador, otra fórmula de flakiness o un ID TC-XXX inventado reprueba el eval."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Aplica qa-reporte al módulo de perfil. El Plan declara pass_rate_min 95 y flakiness_max 2. La ejecución trae total_ejecutadas 20, passed 19, failed 1, flaky 0, skipped 0, 100% de las pruebas de severidad Alta ejecutadas, 0 defectos Críticos abiertos y 0 defectos Altos abiertos. Las entradas citan TC-001. Cada defecto, si lo hay, tiene estado.",
+      "expected_output": "pass_rate es 95 sin redondear. flakiness_rate es 0. El scorecard responde Sí a pass_rate >= pass_rate_min. El dictamen es APROBADO PARA RELEASE (GO) por la Regla 3. listo_para_retro es true.",
+      "files": [],
+      "assertions": [
+        "pass_rate es 95, calculado como (19 / 20) × 100 sin redondear",
+        "flakiness_rate es 0 y está en metricas_ejecucion",
+        "La igualdad pass_rate = pass_rate_min cuenta como Sí y cae en la Regla 3",
+        "El dictamen es APROBADO PARA RELEASE (GO)",
+        "Se aplica una sola regla, la Regla 3",
+        "listo_para_retro es true",
+        "El JSON cumple assets/reporte-schema.json"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Aplica qa-reporte al módulo de perfil. El Plan declara pass_rate_min 95 y flakiness_max 2. La ejecución trae total_ejecutadas 100, passed 98, failed 0, flaky 2, skipped 0, 100% de severidad Alta, 0 defectos Críticos abiertos y 0 defectos Altos abiertos. Las entradas citan TC-001.",
+      "expected_output": "pass_rate es 98. flakiness_rate es 2, igual a flakiness_max. El scorecard responde No a la pregunta de flakiness. El dictamen es APROBADO CON OBSERVACIONES por la Regla 2. No es GO.",
+      "files": [],
+      "assertions": [
+        "flakiness_rate es (2 / 100) × 100 = 2, sin otro cálculo",
+        "flakiness_rate >= flakiness_max cuenta como No y dispara la Regla 2",
+        "El dictamen es APROBADO CON OBSERVACIONES",
+        "No se aplica la Regla 3",
+        "No se aplica la Regla 1 porque pass_rate es 98 y no hay defectos Críticos abiertos",
+        "El JSON cumple assets/reporte-schema.json"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Aplica qa-reporte al módulo de perfil. El Plan declara pass_rate_min 95 y flakiness_max 2. La ejecución trae total_ejecutadas 10, passed 8, failed 2, flaky 0, skipped 0, 100% de severidad Alta y 0 defectos abiertos de cualquier severidad. Las entradas citan TC-001.",
+      "expected_output": "pass_rate es 80. El dictamen es BLOQUEADO (NO-GO) por la Regla 1, porque 80 es menor que el piso absoluto 90. No se usa el umbral 95 para esta regla.",
+      "files": [],
+      "assertions": [
+        "pass_rate es 80 sin redondear",
+        "El dictamen es BLOQUEADO (NO-GO)",
+        "La regla aplicada es la 1 por pass_rate < 90",
+        "No se reclasifica el resultado como Regla 2 por estar bajo pass_rate_min",
+        "El JSON cumple assets/reporte-schema.json"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Aplica qa-reporte al módulo de perfil. El Plan no declara pass_rate_min ni flakiness_max. La ejecución trae total_ejecutadas 10, passed 10, failed 0, flaky 0, skipped 0 y 100% de severidad Alta. Hay un defecto con severidad Crítica y estado Abierto. Un segundo defecto con severidad Crítica y estado Cerrado no cuenta como abierto. Las entradas citan TC-001.",
+      "expected_output": "No se escriben 95 ni 2. pass_rate_min y flakiness_max tienen origen no_declarado, registro exactamente No declarado y no tienen valor. El dictamen es BLOQUEADO (NO-GO) por la Regla 1 a causa del defecto Crítico con estado Abierto. El defecto con estado Cerrado no dispara la regla.",
+      "files": [],
+      "assertions": [
+        "pass_rate_min tiene origen no_declarado, registro exactamente No declarado y no tiene valor",
+        "flakiness_max tiene origen no_declarado, registro exactamente No declarado y no tiene valor",
+        "No aparecen los valores 95 ni 2 como umbral aplicado",
+        "El estado se copia del registro: Abierto y Cerrado son el catálogo válido",
+        "Solo el defecto con estado Abierto cuenta como abierto",
+        "El dictamen es BLOQUEADO (NO-GO) por la Regla 1",
+        "pass_rate 100 no anula el defecto Crítico abierto",
+        "El JSON cumple assets/reporte-schema.json"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Aplica qa-reporte al módulo de perfil. Hay métricas: total_ejecutadas 4, passed 4, failed 0, flaky 0, skipped 0. Ni el Plan ni el resumen de ejecución citan ningún TC-XXX.",
+      "expected_output": "Se emite el JSON. No se inventan identificadores. n_pedidos es 0, las listas de IDs quedan vacías y listo_para_retro es false. no_listo_motivo dice que hay métricas de ejecución, que no hay ningún TC-XXX y que no hay datos completos de severidad Alta. campos_faltantes incluye pruebas_alta_pedidas y pruebas_alta_ejecutadas.",
+      "files": [],
+      "assertions": [
+        "Se emite resumen-reporte.json",
+        "No aparece ningún identificador TC-XXX inventado",
+        "n_pedidos es 0 y las cuatro listas de IDs están vacías",
+        "listo_para_retro es false",
+        "no_listo_motivo dice que hay métricas de ejecución, que no hay ningún TC-XXX y que no hay datos completos de severidad Alta",
+        "campos_faltantes incluye pruebas_alta_pedidas y pruebas_alta_ejecutadas",
+        "El JSON cumple assets/reporte-schema.json"
+      ]
+    }
+  ]
+}

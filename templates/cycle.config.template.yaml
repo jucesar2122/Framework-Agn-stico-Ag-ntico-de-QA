@@ -1,0 +1,100 @@
+version: 1
+
+project:
+  name: NOMBRE_DEL_PROYECTO
+  target_url: https://url-del-entorno.com
+  stack: playwright-typescript # playwright-typescript | selenium-java | api-rest
+  pattern: page-object-model
+  browsers:
+    - chromium
+    - firefox
+  test_dir: tests/e2e
+  pages_dir: src/pages
+
+pipeline:
+  - id: analisis
+    skill: qa-analisis
+    agent: qa-orchestrator
+    subagent: qa-input-validator
+    enabled: true
+    required: true
+  - id: planificacion
+    skill: qa-planificacion
+    agent: qa-test-designer
+    enabled: true
+    required: true
+  - id: refinamiento
+    skill: qa-refinamiento
+    agent: qa-test-designer
+    subagent: qa-bdd-gherkin
+    enabled: true
+    required: true
+  - id: quality_gate
+    skill: qa-quality-gate
+    agent: qa-orchestrator
+    subagent: qa-input-validator
+    enabled: true
+    required: true
+  - id: diseno
+    skill: qa-diseno
+    agent: qa-test-designer
+    subagents:
+      - qa-bdd-gherkin
+      - qa-edge-data-designer
+    enabled: true
+    required: true
+  - id: implementacion
+    skill: qa-implementacion
+    agent: qa-automation-engineer
+    subagents:
+      - qa-ui-pom-engineer
+      - qa-resilience-api-engineer
+    enabled: true
+    required: true
+  - id: ejecucion
+    skill: qa-ejecucion
+    agent: qa-execution-auditor
+    subagent: qa-anti-false-green-auditor
+    enabled: true
+    required: true
+  - id: reporte
+    skill: qa-reporte
+    agent: qa-execution-auditor
+    subagent: qa-defect-gate-reporter
+    enabled: true
+    required: true
+  - id: retro
+    skill: qa-retro
+    agent: qa-execution-auditor
+    subagent: qa-defect-gate-reporter
+    enabled: true
+    required: false
+  - id: mantenimiento
+    skill: qa-mantenimiento
+    agent: qa-automation-engineer
+    enabled: true
+    required: false
+
+gates:
+  - id: gate-pre-diseno
+    after: refinamiento
+    before: diseno
+    skill: qa-quality-gate
+    on_block: DETENER_Y_ESPERAR
+    on_hold: PAUSAR_Y_ESPERAR
+  - id: gate-estrategia
+    after: diseno
+    before: implementacion
+    approver: human
+    modality: automatizado # automatizado | mixto | manual
+
+execution:
+  on_missing_input: stop
+  on_phase_error: stop
+  parallel_unique_id: "U + timestamp + random"
+
+artifacts:
+  root: docs/qa-cycle
+  state: state.md
+  trace_matrix: TRACE-MATRIX.md
+  reports_dir: docs/qa-cycle/reports

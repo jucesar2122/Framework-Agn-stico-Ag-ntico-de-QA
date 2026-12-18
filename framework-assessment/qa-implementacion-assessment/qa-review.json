@@ -1,0 +1,77 @@
+{
+  "trace_id": "trz-20261216-agnostico-v11",
+  "reviewer": "QA Reviewer",
+  "assessment_status": "PARTIAL",
+  "score": 82,
+  "risk_level": "MEDIUM",
+  "skill": "qa-implementacion",
+  "skill_path": "C:\\Framework agnostico agentico\\skills\\qa-implementacion\\SKILL.md",
+  "findings": [
+    {
+      "severity": "INFO",
+      "category": "OUTPUT_CONTRACT",
+      "message": "El guardrail 2, el Paso 6 y el eval 2 no se contradicen. El guardrail prohíbe escribir código de un caso ausente de la RTM y autoriza contabilizarlo. El Paso 6 lo registra como huérfano y emite el manifiesto con listo_para_ejecucion false. El eval 2 parte de código que ya contiene TC-099 y espera el mismo cierre numérico del ejemplo.",
+      "evidence": "skills/qa-implementacion/SKILL.md, guardrail 2: «Un caso que no figura en la RTM no se implementa como código ejecutable ni como prueba automatizada. El Paso 6 igual lo contabiliza como huérfano y emite el manifiesto con listo_para_ejecucion: false. Registrar ese huérfano en el manifiesto no viola esta prohibición.» Paso 6: «Un caso que no figura en la RTM no se escribe como código ejecutable ni como prueba automatizada; aquí solo se contabiliza como huérfano» y el ejemplo TC-001, TC-002, TC-099 da N=2, M=1, X=1, H=1, longitud 2, porcentaje 50 y listo_para_ejecucion false. evals/eval.json, eval 2: «El código entregado contiene TC-001 con cobertura_rtm true y TC-099, que no está en la RTM, con cobertura_rtm false» y expected_output «N=2, M=1, X=1, H=1, longitud de casos_implementados=2, porcentaje_cobertura_rtm=50 y listo_para_ejecucion false». assets/implementacion-schema.json exige huerfanos 0 solo cuando listo_para_ejecucion es true, y no_listo_motivo cuando es false."
+    },
+    {
+      "severity": "WARNING",
+      "category": "OUTPUT_CONTRACT",
+      "message": "El Paso 6 guarda manifest.md y resumen-implementacion.json cuando el JSON cumple el esquema y uno de los cuatro enteros es mayor que 0. El esquema no rechaza un incumplimiento de N = M + X, de la longitud M + H, de las longitudes de ids_pedidos, ids_entregados, ids_faltantes e ids_huerfanos, ni del porcentaje half-up. Tampoco exige que no_listo_motivo nombre X, H, Paso 5 y datos obligatorios en ese orden.",
+      "evidence": "skills/qa-implementacion/SKILL.md, Paso 6: «N = M + X» y «longitud de casos_implementados = M + H»; «no_listo_motivo los nombra en este orden: X, H, Paso 5, datos obligatorios»; «Ese booleano en false solo se usa cuando el JSON ya cumple el esquema y uno de los cuatro enteros de cierre es mayor que 0: en ese caso sí se guardan los dos archivos.» assets/implementacion-schema.json: n_pedidos, m_entregados, x_faltantes y huerfanos son enteros independientes; el allOf solo fija x_faltantes y huerfanos en 0, y paso5_coincidencias y datos_obligatorios_no_declarados en 0, cuando listo_para_ejecucion es true, y exige no_listo_motivo de minLength 1 cuando es false."
+    },
+    {
+      "severity": "WARNING",
+      "category": "EXECUTION_DETERMINISM",
+      "message": "fecha es obligatoria y solo acepta AAAA-MM-DD, pero ningún paso dice qué fecha escribir. El marcador Modo de Ejecución Objetivo ofrece tres valores sin criterio. La nota de fixtures de la plantilla asigna support/ cuando no hay fixtures/, mientras el Paso 1 usa src/support/ si ese directorio existe junto con support/. El placeholder de stack dice REST Assured y la tabla del Paso 1 guarda REST Assured + Java. La fila Cypress + JS ejecuta npx tsc --noEmit y no define el resultado si el repositorio no tiene TypeScript.",
+      "evidence": "assets/implementacion-schema.json exige fecha con pattern ^\\d{4}-\\d{2}-\\d{2}$. assets/implementacion-template.md: «Fecha de Implementación | [AAAA-MM-DD]», «Modo de Ejecución Objetivo | [Paralelo / Headless / Multi-browser]», «Stack Tecnológico | [Playwright + TypeScript / Selenium + Java / Cypress + JS / REST Assured]» y «Si el repositorio ya usa support/ y no tiene fixtures/, la ruta real es support/.» skills/qa-implementacion/SKILL.md, Paso 1: «Si src/support/ y support/ existen a la vez, se usa solo src/support/» y la fila Cypress tiene Valor Cypress + JS y type-check npx tsc --noEmit. La fila REST Assured tiene Valor REST Assured + Java."
+    },
+    {
+      "severity": "WARNING",
+      "category": "EVALUATION_METHODOLOGY",
+      "message": "La aserción vinculante del eval 2 solo pide no_listo_motivo no vacío. El expected_output y el Paso 6 piden que nombre X y H. La batería no cubre un faltante sin huérfano, un huérfano con X = 0, el incremento por type-check fallido, la parada por cero familias ni la parada por un ID que no cumple ^TC-\\d{3}$. Los cinco casos dejan files vacío.",
+      "evidence": "evals/eval.json, eval 2, expected_output: «no_listo_motivo nombra X y H». Aserción del mismo eval: «listo_para_ejecucion es false y no_listo_motivo no está vacío». Los evals 1 a 5 tienen «files»: []. El eval 5 cubre una coincidencia de sleep( y el eval 3 cubre dos familias de stack. skills/qa-implementacion/SKILL.md, Paso 1, detiene la etapa si no hay ningún TC-XXX, si algún ID no sigue ^TC-\\d{3}$, o si hay cero familias. El Paso 5 suma 1 si el type-check termina con error. No hay eval para esos tres caminos."
+    },
+    {
+      "severity": "INFO",
+      "category": "CONTEXT_QUALITY",
+      "message": "La regla N = M + X y el cierre por los cuatro enteros se repiten en la regla de oro, el Paso 6, el bloque final, la plantilla y la descripción del esquema, con el mismo sentido. eval.json y evals.json son el mismo archivo.",
+      "evidence": "skills/qa-implementacion/SKILL.md línea 34, líneas 107 y 111, y línea 128. assets/implementacion-template.md: «Siempre se cumple N = M + X». assets/implementacion-schema.json, descripción de conciliacion: «N = M + X siempre». SHA-256 de evals/eval.json y de evals/evals.json: fc43bc59497cee710a841ad3f1a04aee7819d3627d7d210fc69a3bee757eafa4."
+    }
+  ],
+  "recommendations": [
+    "Mantener la separación vigente: no escribir código de un TC ausente de la RTM, y sí contabilizar el que ya viene en el código como huérfano con listo_para_ejecucion false.",
+    "Antes de guardar, comprobar N = M + X, la longitud M + H, las longitudes de los cuatro arreglos de IDs y el porcentaje half-up a 2 decimales. Hacer que la aserción del eval 2 exija que no_listo_motivo nombre X y después H.",
+    "Fijar fecha como la fecha del entorno en AAAA-MM-DD, igualar el placeholder a REST Assured + Java y reescribir la nota de fixtures con el orden del Paso 1: src/fixtures, después src/support, después support/. Definir el exit code de npx tsc cuando el stack Cypress + JS no tiene TypeScript."
+  ],
+  "resource_consumption": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "execution_time_seconds": 0
+  },
+  "assessment_artifact": "C:\\Framework agnostico agentico\\framework-assessment\\qa-implementacion-assessment\\qa-review.json",
+  "qa_review": {
+    "score_breakdown": {
+      "clarity": 88,
+      "completeness": 78,
+      "testability": 80
+    },
+    "specific_assessment": {
+      "context_quality": {
+        "score": 86
+      },
+      "hallucination_prevention": {
+        "score": 78
+      },
+      "output_contract": {
+        "score": 80
+      },
+      "evaluation_methodology": {
+        "score": 80
+      },
+      "overall_testability": {
+        "score": 86
+      }
+    }
+  }
+}

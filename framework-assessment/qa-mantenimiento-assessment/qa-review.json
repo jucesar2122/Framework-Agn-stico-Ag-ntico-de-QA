@@ -1,0 +1,95 @@
+{
+  "trace_id": "trz-20261215-agnostico-v4",
+  "reviewer": "QA Reviewer",
+  "assessment_status": "PASS",
+  "score": 85,
+  "risk_level": "MEDIUM",
+  "findings": [
+    {
+      "severity": "WARNING",
+      "category": "CONTEXT_EFFICIENCY",
+      "message": "Duplicación masiva de material de referencia dentro de SKILL.md: la plantilla completa (líneas 106-169) y el esquema JSON completo (líneas 177-327) reproducen los assets/ correspondientes, sumando ~215 de 327 líneas (~66%) de contenido copiado que se carga en cada activación, pese a que la propia skill declara condiciones de carga diferidas para esos mismos archivos.",
+      "evidence": "C:/Framework agnostico agentico/skills/qa-mantenimiento/SKILL.md líneas 106-169 (bloque ```markdown con la plantilla) y 177-327 (bloque ```json con el esquema); condiciones de carga en línea 104 ('abrir ese asset al iniciar el Paso 6') y línea 175 ('abrir ese asset solo al generar o validar el JSON en el Paso 6'); el archivo completo tiene 327 líneas, por encima del orden de magnitud recomendado de ~5.000 tokens por activación."
+    },
+    {
+      "severity": "WARNING",
+      "category": "EVALUATION_METHODOLOGY",
+      "message": "La métrica 'Casos Flaky Mitigados' carece de un criterio operativo de detección dentro de la skill: no se define cuántas reproducciones, en qué ventana ni con qué umbral un test se considera flaky, por lo que total_casos_flaky_mitigados no es reproducible ni verificable por un revisor externo de forma independiente.",
+      "evidence": "C:/Framework agnostico agentico/skills/qa-mantenimiento/SKILL.md línea 56 (delega la ingesta del backlog en la Etapa 7 qa-retro), línea 58 (eje Estabilidad/Anti-Flakiness sin definición de flakiness), línea 127 (fila 'Casos Flaky Mitigados' de la plantilla), línea 208 (campo total_casos_flaky_mitigados del esquema inline); no existe en las líneas 53-98 ninguna regla de conteo o umbral."
+    },
+    {
+      "severity": "WARNING",
+      "category": "OUTPUT_CONTRACT",
+      "message": "La salida formal 'Código Refactorizado y Estabilizado' no tiene contrato de estructura ni criterio de aceptación propio; queda cubierta solo de forma indirecta por la revisión de diff y la evidencia de ejecución de suite, sin definir qué evidencia mínima permite declararla entregada.",
+      "evidence": "C:/Framework agnostico agentico/skills/qa-mantenimiento/SKILL.md línea 48 (sección 4 'Salidas del Skill', salida 2); apoyos indirectos en línea 32 (Regla Healer: revisar TODO LO QUE CAMBIO en el diff), línea 92 (evidencia de cierre: comando, resultado y ruta del log) y línea 167 (checkbox 'Suite verificada localmente')."
+    },
+    {
+      "severity": "INFO",
+      "category": "HALLUCINATION_PREVENTION",
+      "message": "Fortaleza: mecanismos sólidos de prevención de alucinaciones y de exigencia de evidencia observable.",
+      "evidence": "C:/Framework agnostico agentico/skills/qa-mantenimiento/SKILL.md línea 25 (Guardrail 4: Política de 'No declarado'), líneas 41 y 95 (entrada ausente de qa-retro -> parada en el Paso 1, no ejecutar Pasos 2-6), línea 131 (regla de medición: ninguna celda sin evidencia; prohibido afirmar '100% resiliente' sin datos), líneas 92 y 167 (evidencia de cierre con comando, resultado y ruta del log; si no se ejecutó: 'No declarado')."
+    },
+    {
+      "severity": "INFO",
+      "category": "PROGRESSIVE_DISCLOSURE",
+      "message": "Fortaleza: divulgación progresiva bien especificada con rutas relativas resolubles y condiciones de carga explícitas; todos los archivos referenciados existen en disco.",
+      "evidence": "C:/Framework agnostico agentico/skills/qa-mantenimiento/SKILL.md línea 31 (../../rules/AGENTS.md §5 con condición de carga), línea 104 (assets/mantenimiento-template.md), línea 175 (assets/mantenimiento-schema.json); verificación de existencia: skills/qa-mantenimiento/assets/mantenimiento-template.md, skills/qa-mantenimiento/assets/mantenimiento-schema.json y rules/AGENTS.md en la raíz del framework."
+    },
+    {
+      "severity": "INFO",
+      "category": "OUTPUT_CONTRACT",
+      "message": "Fortaleza: contrato de salida JSON determinista y machine-readable, con validación explícita, comportamiento ante fallo de validación y ramas condicionales completas.",
+      "evidence": "C:/Framework agnostico agentico/skills/qa-mantenimiento/SKILL.md línea 49 (resumen validado contra assets/mantenimiento-schema.json), línea 91 (validador draft-07, revalidación y no entrega si persisten errores), línea 97 (condición de parada por validación fallida), líneas 177-327 (esquema con required, enums, patrones TC-\\d{3} y DEF-\\d{2}, e if-then de ciclo_completado=false/true y casos_podados->aprobaciones_poda)."
+    },
+    {
+      "severity": "INFO",
+      "category": "DETERMINISM",
+      "message": "Fortaleza: reglas de cálculo y criterios de cierre reproducibles sin supuestos adicionales.",
+      "evidence": "C:/Framework agnostico agentico/skills/qa-mantenimiento/SKILL.md línea 131 (Z = ((X - Y) / X) * 100, redondeado a 1 decimal, X e Y medidas en el mismo entorno y ventana), líneas 210-225 (oneOf + if-then exigiendo tiempo_previo_min/tiempo_posterior_min cuando el ahorro es numérico), líneas 94-98 (Condiciones de Parada y Aborto), líneas 163-168 (checklist de verificación de cobertura RTM, aserciones, suite y esquema)."
+    }
+  ],
+  "recommendations": [
+    "Reducir el coste de activación de SKILL.md moviendo la plantilla (líneas 106-169) y el esquema JSON (líneas 177-327) solo a sus assets, dejando en su lugar un resumen estructurado (secciones y campos obligatorios) y apoyándose en las condiciones de carga ya declaradas en las líneas 104 y 175, para acercarse al umbral recomendado de ~5.000 tokens por activación.",
+    "Definir un criterio operativo de flakiness verificable dentro de la skill (p. ej., fallo intermitente en al menos N de M ejecuciones sin cambio de código, en la misma ventana y entorno) y exigir su registro en la bitácora, de modo que total_casos_flaky_mitigados sea reproducible por un revisor externo.",
+    "Añadir un criterio de aceptación explícito para la salida 'Código Refactorizado y Estabilizado' (archivos mínimos tocados, suites afectadas en verde con comando y ruta de log, y cero relajación de aserciones verificable en el diff).",
+    "Especificar cómo se verifica de forma objetiva el ítem 'Cero aserciones relajadas o debilitadas' de la línea 166 (p. ej., comando o checklist de análisis de diff por archivo), para que ese criterio de éxito sea medible y no dependa solo del juicio del ejecutor.",
+    "Considerar un procedimiento de validación del Markdown de la bitácora (checklist de campos obligatorios automatizable) equivalente al que ya existe para el JSON en el Paso 6."
+  ],
+  "resource_consumption": {
+    "input_tokens": 18500,
+    "output_tokens": 4500,
+    "total_tokens": 23000,
+    "execution_time_seconds": 180
+  },
+  "assessment_artifact": "framework-assessment/qa-mantenimiento-assessment/qa-review.json",
+  "qa_review": {
+    "score_breakdown": {
+      "clarity": 86,
+      "completeness": 84,
+      "testability": 88
+    },
+    "specific_assessment": {
+      "context_quality": {
+        "score": 76
+      },
+      "hallucination_prevention": {
+        "score": 92
+      },
+      "output_contract": {
+        "score": 87
+      },
+      "evaluation_methodology": {
+        "score": 82
+      },
+      "overall_testability": {
+        "score": 88
+      },
+      "progressive_disclosure": {
+        "score": 90
+      },
+      "determinism": {
+        "score": 88
+      }
+    }
+  }
+}

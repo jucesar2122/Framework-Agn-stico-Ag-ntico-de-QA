@@ -1,0 +1,89 @@
+{
+  "trace_id": "trz-20261216-agnostico-v11",
+  "reviewer": "Intent Reviewer",
+  "assessment_status": "PARTIAL",
+  "score": 80,
+  "risk_level": "MEDIUM",
+  "skill": "qa-diseno",
+  "skill_path": "C:\\Framework agnostico agentico\\skills\\qa-diseno\\SKILL.md",
+  "findings": [
+    {
+      "severity": "WARNING",
+      "category": "trigger_scope",
+      "message": "La description activa el skill con cuatro pedidos (plan, casos, técnica ISTQB o Gherkin) y el cuerpo solo define un paquete de nueve pasos. Sin decisión humana la etapa termina en borrador bloqueado. Quien pide uno de los cuatro recibe el paquete completo.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-diseno\\SKILL.md",
+          "quote": "Activa este skill cuando el usuario pida crear un plan de pruebas, diseñar casos de prueba, aplicar técnicas de diseño ISTQB o generar escenarios Gherkin."
+        }
+      ]
+    },
+    {
+      "severity": "WARNING",
+      "category": "scope_drift",
+      "message": "El rol se titula Automation Architect y el paso 5 exige, para UI, getByRole, getByLabel, getByTestId, getByPlaceholder, CSS o XPath. El paso 8 fija flakiness inferior al 2 % en una etapa que no ejecuta pruebas. El artefacto sigue atado a localizadores de una librería y a una métrica de ejecución.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-diseno\\SKILL.md",
+          "quote": "Actúa como un Senior QA Test Designer & Automation Architect"
+        }
+      ]
+    },
+    {
+      "severity": "INFO",
+      "category": "acceptance_criterion",
+      "message": "El predicado de cierre ya no queda por debajo del comando. listo_para_implementacion es true solo con decision_hitl APROBADO, y el allOf del esquema exige en ese caso aprobador, fecha_decision, localizaciones_no_declaradas vacía y escenarios_aprobados con al menos un ítem; en Pendiente y en RECHAZADO fuerza el booleano en false y escenarios vacíos. uniqueItems rechaza duplicados. El comando valida ese esquema y además compara conjuntos cuando listo_para_implementacion es true o la decisión es APROBADO.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-diseno\\assets\\diseno-schema.json",
+          "quote": "listo_para_implementacion const true y localizaciones_no_declaradas maxItems 0 cuando decision_hitl es APROBADO"
+        }
+      ]
+    },
+    {
+      "severity": "INFO",
+      "category": "outcome_conflict",
+      "message": "La pausa del gate y la falta de decisión humana emiten el Markdown y resumen-diseno.json. No queda una segunda conducta que prohíba entregar el archivo en ese mismo caso.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-diseno\\SKILL.md",
+          "quote": "La pausa sí emite el Markdown y resumen-diseno.json"
+        }
+      ]
+    },
+    {
+      "severity": "LOW",
+      "category": "test_oracle",
+      "message": "La conjetura de errores nombra SQLi, XSS, Unicode o emoji, pérdida de red y doble envío, y no fija el resultado esperado como rechazo, saneamiento o ausencia de efecto.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-diseno\\SKILL.md",
+          "quote": "Inyección de caracteres especiales (`SQLi`, `XSS`, Unicode/Emoji), pérdida de red o doble envío."
+        }
+      ]
+    },
+    {
+      "severity": "LOW",
+      "category": "activation_boundaries",
+      "message": "No hay disparadores negativos para ejecutar pruebas, escribir scripts o resolver el gate de qa-quality-gate. Ese límite se infiere del cuerpo.",
+      "evidence": [
+        {
+          "path": "C:\\Framework agnostico agentico\\skills\\qa-diseno\\SKILL.md",
+          "quote": "antes de ejecutar pruebas manuales o escribir scripts de automatización"
+        }
+      ]
+    }
+  ],
+  "recommendations": [
+    "Reescribir la description para decir que cualquiera de los cuatro pedidos produce el paquete de nueve pasos y que, sin decisión humana, la salida es un borrador bloqueado.",
+    "Reservar el rol a diseñador de pruebas. Pedir localización por canal sin imponer getByRole, getByLabel, getByTestId ni getByPlaceholder, y mover el umbral de flakiness a la etapa que ejecuta.",
+    "En la conjetura de errores de inyección, fijar el resultado esperado como rechazo, saneamiento o ausencia de ejecución del payload."
+  ],
+  "resource_consumption": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "execution_time_seconds": 0
+  },
+  "assessment_artifact": "C:\\Framework agnostico agentico\\framework-assessment\\qa-diseno-assessment\\intent-review.json"
+}

@@ -1,0 +1,100 @@
+{
+  "trace_id": "trz-20261215-agnostico-v4",
+  "reviewer": "Instruction Reviewer",
+  "assessment_status": "PARTIAL",
+  "score": 83,
+  "risk_level": "MEDIUM",
+  "findings": [
+    {
+      "severity": "WARNING",
+      "category": "DETERMINISM",
+      "message": "No existe una regla determinista de mapeo entre el perfil de ejecucion solicitado y los tags/filtros del runner; ademas, la lista de tags de ejemplo no cubre todos los perfiles declarados.",
+      "evidence": "SKILL.md lineas 39-44 declaran los perfiles Smoke, Sanity, Regression y E2E; SKILL.md lineas 68-71 (Paso 2) solo listan los tags '@smoke', '@regression' y '@api', sin '@sanity', sin '@e2e' y sin tabla ni procedimiento que traduzca el perfil a un filtro concreto."
+    },
+    {
+      "severity": "WARNING",
+      "category": "DETERMINISM",
+      "message": "El limite de reintentos no esta fijado: se da un valor de ejemplo en lugar de un maximo por defecto verificable, lo que deja la clasificacion FLAKY sin umbral unico.",
+      "evidence": "SKILL.md linea 26 (guardrail 4): 'Los reintentos deben limitarse a un maximo controlado (ej: 1 o 2 en CI)'; SKILL.md lineas 85-87 (Paso 4) definen PASSED/FLAKY 'en el primer intento'/'en el reintento' sin indicar cuantos reintentos se permiten por defecto."
+    },
+    {
+      "severity": "WARNING",
+      "category": "OUTPUT_CONTRACT",
+      "message": "Contradiccion de rutas de evidencia: las Salidas del Skill y la plantilla canonica usan prefijos de directorio distintos para los mismos artefactos.",
+      "evidence": "SKILL.md linea 53 (Salidas) declara 'screenshots/', 'traces/' y 'videos/'; assets/exec-template.md lineas 42-43 documenta 'evidencias/screenshots/TC-003-failure.png' y 'evidencias/traces/TC-003-trace.zip'; SKILL.md lineas 91-93 (Paso 5) no unifica el prefijo."
+    },
+    {
+      "severity": "WARNING",
+      "category": "COMPLETENESS",
+      "message": "No se especifica el directorio ni la ruta de escritura de los artefactos de salida principales, por lo que la ubicacion final del informe y del JSON no es verificable.",
+      "evidence": "SKILL.md lineas 52-54 (Salidas: 'EXEC-[FECHA]-[PERFIL].md' y 'resumen-ejecucion.json') y lineas 95-98 (Paso 6: 'Consolidar ... en el archivo EXEC-*.md' y 'Generar el JSON de resumen') no declaran ruta base de destino."
+    },
+    {
+      "severity": "WARNING",
+      "category": "DETERMINISM",
+      "message": "Tras un aborto de corrida, los casos nunca ejecutados no encajan en ningun estado permitido ni hay instruccion sobre su contabilizacion en metricas.",
+      "evidence": "SKILL.md lineas 76-81 (Paso 3) ordenan abortar y registrar el motivo; SKILL.md lineas 84-88 (Paso 4) solo definen PASSED, FAILED, FLAKY y SKIPPED ('Omitido deliberadamente'); assets/ejecucion-schema.json (espejo en SKILL.md lineas 167-170) restringe 'estado' a ese enum, sin categoria para casos pendientes ni regla de inclusion en 'total' (SKILL.md lineas 144-147)."
+    },
+    {
+      "severity": "WARNING",
+      "category": "TESTABILITY",
+      "message": "El patron de identificador de caso en el contrato JSON exige exactamente tres digitos, mientras que las instrucciones referencian 'TC-XXX' de forma generica; proyectos con identificadores de otra longitud fallarian la validacion sin guia previa.",
+      "evidence": "SKILL.md linea 166: pattern '^TC-\\d{3}$' frente a 'TC-XXX' en SKILL.md linea 33 (Reglas de Oro) y linea 84 (Paso 4); no se instruye adaptar la convencion del proyecto ni relajar el patron."
+    },
+    {
+      "severity": "INFO",
+      "category": "MAINTAINABILITY",
+      "message": "El esquema JSON esta duplicado en dos fuentes (cuerpo del SKILL.md y archivo de assets); el espejo es identico hoy, pero la sincronizacion depende de disciplina manual.",
+      "evidence": "SKILL.md lineas 112-114 declara 'El bloque siguiente es un espejo identico del archivo; ante cualquier cambio, actualizar ambas copias en la misma edicion'; espejo en lineas 116-205 vs assets/ejecucion-schema.json lineas 1-88 (comparados: identicos en esta revision)."
+    },
+    {
+      "severity": "INFO",
+      "category": "CLARITY",
+      "message": "Formato de fecha inconsistente entre el registro de metadatos, el nombre del informe y la plantilla.",
+      "evidence": "SKILL.md linea 63 (Paso 1) fija 'AAAA-MM-DD HH:mm:ss'; SKILL.md linea 52 usa 'EXEC-[FECHA]-[PERFIL].md' sin definir [FECHA]; assets/exec-template.md linea 1 usa 'EXEC-YYYYMMDD-PERFIL'."
+    },
+    {
+      "severity": "INFO",
+      "category": "COMPLETENESS",
+      "message": "El campo 'duracion_segundos' no tiene instruccion de medicion asociada (no se registra hora de fin ni se define el reloj de referencia).",
+      "evidence": "SKILL.md linea 63 (Paso 1) solo registra 'fecha y hora de inicio'; SKILL.md linea 18 (espejo del esquema, assets/ejecucion-schema.json linea 19) declara 'duracion_segundos' como number sin descripcion de origen; assets/exec-template.md linea 11 pide '[X min Y seg]' sin fuente."
+    },
+    {
+      "severity": "INFO",
+      "category": "ERROR_HANDLING",
+      "message": "El flujo posterior a un aborto no es explicito: se deduce que los Pasos 4-6 continuan con resultados parciales, pero no se declara cuales pasos se ejecutan y cuales se omiten.",
+      "evidence": "SKILL.md lineas 76-81 (aborto y registro del motivo) y linea 81 ('reflejarlo en el JSON con listo_para_reporte: false') implican la generacion de informe/JSON, pero ningun paso indica el camino post-aborto ni el salto entre pasos."
+    },
+    {
+      "severity": "INFO",
+      "category": "COMPLETENESS",
+      "message": "La referencia a los criterios de suspension externos no define el comportamiento si el archivo existe pero la seccion indicada esta ausente.",
+      "evidence": "SKILL.md linea 45 (Entrada 4) referencia 'docs/qa-cycle/plan-pruebas.md seccion 5.2'; SKILL.md linea 80 (Paso 3) instruye aplicar esos criterios 'si existe' el archivo, sin cubrir la ausencia de la seccion 5.2 dentro de un archivo existente."
+    }
+  ],
+  "recommendations": [
+    "Anadir una tabla determinista perfil-to-filtros que cubra Smoke, Sanity, Regression y E2E, con tags o criterios de seleccion equivalentes por runner.",
+    "Fijar un maximo de reintentos por defecto (por ejemplo, 1 en local y 2 en CI) y eliminar el 'ej:' del guardrail 4 para que la clasificacion FLAKY sea verificable.",
+    "Unificar las rutas de evidencia bajo un prefijo canonico (por ejemplo, evidencias/screenshots, evidencias/traces, evidencias/videos) en Salidas, Paso 5 y assets/exec-template.md.",
+    "Declarar explicitamente el directorio de salida de EXEC-*.md y de resumen-ejecucion.json en las Salidas del Skill.",
+    "Definir el tratamiento de casos no ejecutados tras un aborto: estado resultante, inclusion en 'total' y su efecto sobre listo_para_reporte.",
+    "Alinear el patron de identificador de caso con la convencion real del proyecto (o documentar la restriccion TC-###) entre Paso 4 y el esquema JSON.",
+    "Registrar la hora de fin en el Paso 1 y documentar como se calcula duracion_segundos.",
+    "Explicitar el flujo posterior a un aborto: que pasos continuan, que pasos se omiten y como quedan clasificados los resultados parciales.",
+    "Indicar el comportamiento fallback cuando plan-pruebas.md exista pero no contenga la seccion 5.2."
+  ],
+  "resource_consumption": {
+    "input_tokens": 11800,
+    "output_tokens": 2600,
+    "total_tokens": 14400,
+    "execution_time_seconds": 240
+  },
+  "assessment_artifact": "framework-assessment/qa-ejecucion-assessment/instruction-review.json",
+  "instruction_review": {
+    "score_breakdown": {
+      "instruction_clarity": 84,
+      "instruction_completeness": 80,
+      "instruction_testability": 78
+    }
+  }
+}

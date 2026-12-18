@@ -1,0 +1,90 @@
+{
+  "trace_id": "trz-20261215-agnostico-v4",
+  "reviewer": "Intent Reviewer",
+  "assessment_status": "PASS",
+  "score": 87,
+  "risk_level": "LOW",
+  "findings": [
+    {
+      "severity": "INFO",
+      "category": "METADATA",
+      "message": "Encabezado YAML presente y válido: la propiedad obligatoria 'name' existe, es minúscula con guiones simples y coincide con el nombre del directorio 'qa-retro'.",
+      "evidence": "SKILL.md líneas 1-2 (frente --- ... name: qa-retro ...) frente a la ruta del recurso evaluado 'skills/qa-retro/SKILL.md'."
+    },
+    {
+      "severity": "INFO",
+      "category": "DESCRIPTION_QUALITY",
+      "message": "La propiedad obligatoria 'description' existe, no está vacía, usa escalar plegado válido, queda por debajo del límite de 1024 caracteres y declara qué hace el skill, cuándo se usa (Etapa 7 del ciclo QA) y palabras clave identificadoras (RCA 5 Whys, deuda técnica, planes SMART, retrospectiva).",
+      "evidence": "SKILL.md líneas 4-9 (description: > ... 'Estructura y facilita la retrospectiva ... (Etapa 7).' ... 'Genera retrospectiva-calidad.md y su resumen JSON validado. Prohíbe refactorizaciones directas.')."
+    },
+    {
+      "severity": "WARNING",
+      "category": "METADATA",
+      "message": "El campo 'version' se declara como clave de primer nivel del frontmatter, fuera de los campos definidos por la especificación (name, description, license, compatibility, metadata, allowed-tools); su ubicación canónica sería dentro del mapa 'metadata'.",
+      "evidence": "SKILL.md línea 3 ('version: 1.0.0') en el bloque frontmatter líneas 1-10; tabla de campos de frontmatter en reference/agent_skill_specification.md líneas 24-31 y sección 'metadata field' líneas 151-165."
+    },
+    {
+      "severity": "INFO",
+      "category": "SCOPE_CLARITY",
+      "message": "El alcance está declarado de forma explícita y delimitada: rol (Senior QA Continuous Improvement Coach), posición en el ciclo (Etapa 7), alcance agnóstico a metodología/tecnología y restricciones negativas claras (sin refactorizaciones de código, cultura libre de culpas, acciones SMART, política de dato ausente), además del directorio de escritura exclusivo.",
+      "evidence": "SKILL.md líneas 14-26 ('Rol y Alcance' y guardrails 1-4) y línea 49 ('ambos ficheros se escriben en salidas/qa-retro/ ... No se escribe ningún otro artefacto')."
+    },
+    {
+      "severity": "WARNING",
+      "category": "OBJECTIVE_CLARITY",
+      "message": "No existe una sección explícita de objetivos numerados; el propósito se describe en prosa y los objetivos solo se infieren del párrafo de Rol y Alcance y de los 6 pasos del pipeline, lo que obliga al lector a deducir el qué-debe-lograrse en lugar de leerlo declarado.",
+      "evidence": "SKILL.md líneas 14-18 (propósito en prosa) y líneas 53-95 ('Pipeline de Retrospectiva Paso a Paso (6 Pasos Deterministas)'), sin sección 'Objetivos' en todo el documento (331 líneas)."
+    },
+    {
+      "severity": "INFO",
+      "category": "SUCCESS_CRITERIA",
+      "message": "Los criterios de éxito existen pero están declarados como regla de cierre del producto (listo_para_mantenimiento con condiciones a, b y c) y no como criterios de éxito del propio skill; son verificables y medibles, por lo que se consideran parcialmente definidos en términos de intención.",
+      "evidence": "SKILL.md líneas 90-95 ('Evaluar la regla de cierre listo_para_mantenimiento ... Escribir listo_para_mantenimiento: true sólo si (a), (b) y (c) se cumplen')."
+    },
+    {
+      "severity": "INFO",
+      "category": "DESCRIPTION_CONSISTENCY",
+      "message": "La descripción del frontmatter es coherente con el cuerpo: menciona retrospectiva de calidad y mejora continua de la Etapa 7, RCA 5 Whys, deuda técnica de pruebas, planes SMART, generación del .md y del resumen JSON validado, y la prohibición de refactorizaciones; todo ello aparece reflejado en el cuerpo sin contradicciones.",
+      "evidence": "SKILL.md líneas 4-9 (descripción) frente a líneas 16 (propósito Etapa 7), 22 (guardrail 1 sin refactorizaciones), 45-47 (salidas .md y resumen-retro.json) y 63-64 (Paso 2 RCA 5 Whys)."
+    },
+    {
+      "severity": "WARNING",
+      "category": "STRUCTURE",
+      "message": "Numeración de secciones inconsistente: el documento encadena secciones sin numerar y luego reinicia la numeración en 4 y 5, de modo que no existen las secciones 1-3 a las que la numeración posterior parece referirse, dificultando la referencia interna al propósitos/alcance declarados.",
+      "evidence": "SKILL.md líneas 99 ('## 4. Plantilla de Salida') y 169 ('## 5. Esquema de Salida JSON') frente a secciones anteriores sin número en líneas 14 ('## Rol y Alcance'), 30, 33, 43 y 53."
+    },
+    {
+      "severity": "INFO",
+      "category": "SCOPE_CLARITY",
+      "message": "Las entradas y salidas del skill están declaradas con condición de parada explícita, lo que delimita de forma nítida cuándo el skill aplica y qué depende de etapas previas; coherente con la política de dato ausente del guardrail 4.",
+      "evidence": "SKILL.md líneas 33-41 (Entradas con condición de parada, entradas 1 y 2 obligatorias) y líneas 43-49 (Salidas 1-3 y directorio de escritura)."
+    },
+    {
+      "severity": "INFO",
+      "category": "STRUCTURE",
+      "message": "El tamaño del skill (331 líneas) respeta el límite recomendado de 500 líneas de la especificación, y el cuerpo contiene secciones de instrucciones paso a paso y plantilla de salida, cumpliendo la estructura mínima exigida (frontmatter + contenido Markdown).",
+      "evidence": "SKILL.md, total de 331 líneas observadas; líneas 1-10 (frontmatter) y 53-95 (pipeline de pasos); recomendación de <500 líneas en reference/agent_skill_specification.md línea 206."
+    }
+  ],
+  "recommendations": [
+    "Mover la clave 'version' del frontmatter de primer nivel al mapa 'metadata' (metadata.version) para ajustarse a los campos definidos por la especificación de Agent Skills.",
+    "Añadir una sección explícita 'Objetivos del Skill' con una lista numerada de objetivos (analizar el ciclo, ejecutar RCA, cuantificar deuda técnica, definir plan SMART, documentar lecciones) de modo que el propósito no tenga que inferirse del párrafo de Rol y Alcance ni del pipeline.",
+    "Declarar los criterios de éxito del propio skill (además de la regla de cierre del artefacto) en una sección breve y medible, por ejemplo: JSON validado contra el esquema, plan de 3 a 5 acciones SMART y ausencia de imputaciones individuales.",
+    "Unificar la numeración de las secciones del documento (numerar desde 1 o eliminar los números 4 y 5) para que las referencias internas del cuerpo sean coherentes.",
+    "Mapear explícitamente en 'Entradas del Skill' los alias usados en el pipeline ('qa-reporte', 'qa-ejecucion') a las etapas declaradas (Etapa 6 y Etapa 5) para reforzar la coherencia descripción-cuerpo."
+  ],
+  "resource_consumption": {
+    "input_tokens": 9600,
+    "output_tokens": 2700,
+    "total_tokens": 12300,
+    "execution_time_seconds": 120
+  },
+  "assessment_artifact": "framework-assessment/qa-retro-assessment/intent-review.json",
+  "intent_review": {
+    "score_breakdown": {
+      "clarity": 85,
+      "completeness": 88,
+      "testability": 86
+    }
+  }
+}
