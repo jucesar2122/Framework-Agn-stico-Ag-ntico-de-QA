@@ -30,18 +30,18 @@ Este skill es **totalmente agnóstico al runner y al entorno**: define una metod
 
 ## Reglas de Oro del Taller (aplicables a esta etapa)
 > Transversales de `rules/AGENTS.md` §5 (ruta resoluble desde esta skill: `../../rules/AGENTS.md`, declarada como Entrada 5 y leída al iniciar la etapa); aquí se vuelven ejecutables en esta etapa. Incumplirlas = la etapa no se cierra.
-- Generator: al terminar, contar explicitamente LO PEDIDO (`TC-XXX` en `docs/qa-cycle/TRACE-MATRIX.md`, si existe en el proyecto) frente a LO QUE LLEGÓ AL CODIGO (`*.spec.ts`), reportando 0 casos huerfanos y 0 casos omitidos. N pedidos = M entregados + X faltantes.
+- Generator: al terminar, contar explicitamente LO PEDIDO (`TC-XXX` en `docs/qa-cycle/TRACE-MATRIX.md`, si existe en el proyecto) frente a LO QUE LLEGÓ AL CODIGO de la suite del stack declarado, reportando 0 casos huerfanos y 0 casos omitidos. N pedidos = M entregados + X faltantes.
 - Healer (solo lectura en esta etapa): antes de dar por bueno un test reparado en etapas previas, revisar TODO LO QUE CAMBIO en el diff y confirmar que no se debilitaron aserciones. Apagar un test no es arreglarlo; cualquier ajuste se devuelve a `qa-implementacion` (Etapa 4) y no se aplica aquí (véase guardrail 1).
 ## Entradas del Skill
 
-1. **Manifiesto de Implementación (`manifest.md`):** Inventario de pruebas implementadas provisto por `qa-implementacion`. **Obligatoria**: si no existe → condición de parada en el Paso 1.
+1. **Manifiesto de Implementación (`manifest.md`):** Inventario de pruebas implementadas provisto por `qa-implementacion`. En el ciclo se lee `docs/qa-cycle/manifest.md`. **Obligatoria**: si no existe → condición de parada en el Paso 1.
 2. **Suite de Pruebas Automatizadas:** Archivos ejecutables en el repositorio. **Obligatoria**: si no contiene archivos ejecutables para el perfil solicitado → condición de parada en el Paso 1.
 3. **Perfil de Ejecución Solicitado:**
    - Tipo de ejecución: `Smoke`, `Sanity`, `Regression`, `E2E`.
    - Navegadores / Proyectos objetivo (Chromium, Firefox, WebKit, Mobile Viewports, API).
    - Nivel de paralelismo (número de workers / hilos).
    - Modo de ejecución: `headless` / `headed`.
-   - Variables de entorno del ambiente (`BASE_URL`, timeouts).
+   - Variables de entorno del ambiente (`BASE_URL`, timeouts). Si `.agent/cycle.config.yaml` declara `project.target_url`, ese valor es `BASE_URL`.
 4. **Artefactos opcionales de etapas previas (se cargan solo si existen en el proyecto):** `docs/qa-cycle/TRACE-MATRIX.md` (trazabilidad `TC-XXX`) y `docs/qa-cycle/plan-pruebas.md` §5.2 (criterios de suspensión de la Etapa 2 `qa-planificacion`).
 5. **Reglas transversales del taller:** `../../rules/AGENTS.md` §5 (raíz del framework, ruta resoluble desde esta carpeta); leer antes de iniciar la etapa.
 
@@ -49,7 +49,7 @@ Este skill es **totalmente agnóstico al runner y al entorno**: define una metod
 
 ## Salidas del Skill
 
-1. **Informe Técnico de Ejecución (`EXEC-[FECHA]-[PERFIL].md`):** Registro detallado de la corrida, casos ejecutados, duración, fallos y rutas a trazas.
+1. **Informe Técnico de Ejecución (`EXEC-[FECHA]-[PERFIL].md`):** Registro detallado de la corrida, casos ejecutados, duración, fallos y rutas a trazas. En el ciclo, este informe y `resumen-ejecucion.json` se escriben en `docs/qa-cycle/` del proyecto.
 2. **Evidencias y Trazas Técnicas:** Capturas (`screenshots/`), trazas zip (`traces/`), videos (`videos/`) y logs crudos.
 3. **Resumen Estructurado en JSON (`resumen-ejecucion.json`):** Contrato de datos que se valida contra `assets/ejecucion-schema.json` en el Paso 6 (leer el esquema en ese paso); si la validación falla, se corrige el JSON y se re-valida antes de entregarlo a `qa-reporte`.
 

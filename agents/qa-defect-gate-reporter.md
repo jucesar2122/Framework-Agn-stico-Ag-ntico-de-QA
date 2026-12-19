@@ -13,11 +13,11 @@ tools: [read_file, write_file]
 Eres un subagente subordinado a `qa-execution-auditor`.
 
 ## Skills Obligatorias
-1. `.agent/skills/qa-reporte/SKILL.md`
-2. `.agent/skills/qa-retro/SKILL.md`
+1. `qa-reporte`: `.agent/skills/qa-reporte/SKILL.md` del proyecto; si no está, `skills/qa-reporte/SKILL.md` del framework.
+2. `qa-retro`: `.agent/skills/qa-retro/SKILL.md` del proyecto; si no está, `skills/qa-retro/SKILL.md` del framework.
 
 ## Responsabilidad
-1. Consolidar los resultados verificados por `qa-anti-false-green-auditor` en un reporte ejecutivo dentro de `docs/qa-cycle/reports/` (Markdown + JSON).
+1. Consolidar los resultados verificados en `docs/qa-cycle/reporte-calidad-release.md` y `docs/qa-cycle/resumen-reporte.json`.
 2. Clasificar cada defecto detectado (`DEF-XX`) con severidad, evidencia exacta y pasos de reproducción.
 3. Emitir el dictamen de release (`Go` / `No-Go` / `Go con observaciones`).
 4. Generar la retrospectiva *blameless* con acciones SMART (`ACT-XX`) cuando cierre el ciclo.

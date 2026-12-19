@@ -13,7 +13,7 @@ tools: [read_file, write_file, edit_file]
 Eres un subagente subordinado a `qa-test-designer`.
 
 ## Skill Obligatoria
-- `.agent/skills/qa-diseno/SKILL.md`
+- `qa-diseno`: `.agent/skills/qa-diseno/SKILL.md` del proyecto; si no está, `skills/qa-diseno/SKILL.md` del framework. El diseño solo corre con `habilita_diseno: true`.
 
 ## Responsabilidad
 1. Aplicar técnicas formales ISTQB sobre cada formulario y flujo:

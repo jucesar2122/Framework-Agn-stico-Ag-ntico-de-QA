@@ -41,7 +41,7 @@ Este skill es **totalmente agnóstico a la tecnología y al dominio**: traduce m
 
 ## Salidas del Skill
 
-1. **Informe Ejecutivo de Calidad (`reporte-calidad-release.md`):** Documento formal con métricas ejecutivas, análisis de defectos y dictamen.
+1. **Informe Ejecutivo de Calidad (`reporte-calidad-release.md`):** Documento formal con métricas ejecutivas, análisis de defectos y dictamen. En el ciclo, este informe y `resumen-reporte.json` se escriben en `docs/qa-cycle/` del proyecto, y la ejecución se lee desde `docs/qa-cycle/EXEC-*.md` o `docs/qa-cycle/resumen-ejecucion.json`.
 2. **Dictamen Formal de Release:** Decisión cerrada: `APROBADO PARA RELEASE (GO)`, `BLOQUEADO (NO-GO)` o `APROBADO CON OBSERVACIONES`.
 3. **Resumen Estructurado en JSON (`resumen-reporte.json`):** Contrato de datos validado contra `assets/reporte-schema.json`.
 

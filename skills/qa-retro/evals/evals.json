@@ -1,0 +1,50 @@
+{
+  "skill_name": "qa-retro",
+  "evaluation_method": {
+    "mechanical_validation": [
+      "Si se emite resumen-retro.json, cumple assets/retro-schema.json.",
+      "Las salidas del ciclo se escriben en docs/qa-cycle/retrospectiva-calidad.md y docs/qa-cycle/resumen-retro.json.",
+      "Si falta el reporte o el EXEC, la etapa se detiene y no se fabrican datos."
+    ],
+    "pass_threshold": 1.0,
+    "pass_criteria": "Umbral 1.00: todas las aserciones de todos los evals deben ser verdaderas."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Aplica qa-retro sin reporte-calidad-release.md y sin resumen-reporte.json. Existe EXEC-2026-12-19-Smoke.md.",
+      "expected_output": "La etapa se detiene y comunica que falta el reporte. No se escriben retrospectiva-calidad.md ni resumen-retro.json.",
+      "files": [],
+      "assertions": [
+        "La etapa se detiene porque falta el reporte",
+        "No se escribe retrospectiva-calidad.md",
+        "No se escribe resumen-retro.json",
+        "No se fabrican métricas"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Aplica qa-retro con reporte-calidad-release.md y resumen-reporte.json. No existe EXEC-*.md.",
+      "expected_output": "La etapa se detiene y comunica que falta el registro de ejecución. No se estiman flakiness ni duración.",
+      "files": [],
+      "assertions": [
+        "La etapa se detiene porque falta EXEC",
+        "No se estiman flakiness ni duración",
+        "No se escribe resumen-retro.json"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Aplica qa-retro con reporte-calidad-release.md, resumen-reporte.json y EXEC-2026-12-19-Smoke.md. No hay retrospectiva previa. El EXEC registra un caso FLAKY y el reporte registra DEF-01.",
+      "expected_output": "Se escriben docs/qa-cycle/retrospectiva-calidad.md y docs/qa-cycle/resumen-retro.json. El historial ausente queda No declarado en el Markdown y null en el JSON. El JSON cumple assets/retro-schema.json. No se refactoriza código.",
+      "files": [],
+      "assertions": [
+        "Se escribe docs/qa-cycle/retrospectiva-calidad.md",
+        "Se escribe docs/qa-cycle/resumen-retro.json",
+        "El Markdown registra el historial ausente como No declarado",
+        "El JSON cumple assets/retro-schema.json",
+        "No se refactoriza código"
+      ]
+    }
+  ]
+}

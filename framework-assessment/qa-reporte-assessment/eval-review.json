@@ -1,60 +1,38 @@
 {
-  "trace_id": "trz-20261216-agnostico-v11",
+  "trace_id": "trz-20261219-agnostico-v12",
   "reviewer": "Eval Results Reviewer",
   "assessment_status": "PASS",
-  "score": 94,
+  "score": 96,
   "risk_level": "LOW",
   "skill": "qa-reporte",
   "skill_path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\SKILL.md",
   "findings": [
     {
       "severity": "INFO",
-      "category": "EXECUTION_SUCCESS",
-      "message": "Los cinco evals emiten reporte-calidad-release.md y resumen-reporte.json. Los cinco JSON validan contra assets/reporte-schema.json. Las 33 comprobaciones releídas contra eval.json quedan en PASS. El eval 4 ya no escribe 95 ni 2: origen no_declarado, registro No declarado y sin valor. El puntaje 94 reescala éxito 100, aserciones 100, calidad 90 y eficiencia 70 sobre 80.",
-      "evidence": [
-        {
-          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte-workspace\\iteration-1\\eval-4\\with_skill\\outputs\\resumen-reporte.json",
-          "quote": "origen no_declarado, registro No declarado, sin valor; veredicto BLOQUEADO (NO-GO), regla 1"
-        }
-      ]
-    },
-    {
-      "severity": "INFO",
       "category": "ASSERTION_COMPLIANCE",
-      "message": "La tasa es 1.0, igual al umbral 1.00. El fallo del eval 4 de la v10 no se sostiene. El eval 5 sigue cumpliendo el motivo de métricas, ausencia de TC-XXX y datos incompletos de severidad Alta.",
+      "message": "Los 7 evals y las 49 aserciones quedaron en PASS. Cada JSON emitido valido contra su esquema. El eval que debe detenerse no emite el resumen.",
       "evidence": [
         {
-          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\evals\\eval.json",
-          "quote": "Umbral 1.00"
-        }
-      ]
-    },
-    {
-      "severity": "WARNING",
-      "category": "OUTPUT_QUALITY",
-      "message": "El eval 4 deja pass_rate_cumple y flakiness_cumple en false porque el Plan no declara esos umbrales. La comparación no se da por cumplida ni por fallida. listo_para_retro queda en false y campos_faltantes nombra los dos umbrales. El Markdown de la sección 3.1 ya no muestra valor.",
-      "evidence": [
-        {
-          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte-workspace\\iteration-1\\eval-4\\with_skill\\outputs\\resumen-reporte.json",
-          "quote": "campos_faltantes pass_rate_min y flakiness_max; listo_para_retro false"
+          "path": "skills/qa-reporte-workspace/iteration-1",
+          "quote": "pass_rate 1.0 en grading.json de cada eval"
         }
       ]
     },
     {
       "severity": "INFO",
-      "category": "EVIDENCE_COVERAGE",
-      "message": "No hay corrida without_skill ni repetición por eval. No se calcula delta ni stability_score.",
+      "category": "UNMEASURED_DIMENSIONS",
+      "message": "No hay corrida without_skill ni medidor de tokens. Estabilidad y valor quedan fuera del denominador. La eficiencia queda en 70 porque no hay delta contra una corrida base: no es un conteo de tokens.",
       "evidence": [
         {
-          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte-workspace\\iteration-1",
-          "quote": "sin carpeta without_skill"
+          "path": "skills/qa-reporte-workspace/iteration-1/eval-1/with_skill/timing.json",
+          "quote": "total_tokens 0 y token_meter no instrumentado"
         }
       ]
     }
   ],
   "recommendations": [
-    "Conservar el eval 4 sin valor en los umbrales no declarados.",
-    "No imputar un delta contra without_skill: esa corrida no existe."
+    "Registrar una corrida without_skill antes de puntuar estabilidad y valor.",
+    "Instrumentar tokens por eval y guardar un intervalo propio."
   ],
   "resource_consumption": {
     "input_tokens": 0,
@@ -62,5 +40,5 @@
     "total_tokens": 0,
     "execution_time_seconds": 0
   },
-  "assessment_artifact": "C:\\Framework agnostico agentico\\framework-assessment\\qa-reporte-assessment\\eval-review.json"
+  "assessment_artifact": "framework-assessment/qa-reporte-assessment/eval-review.json"
 }

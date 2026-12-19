@@ -1,0 +1,44 @@
+{
+  "trace_id": "trz-20261219-agnostico-v12",
+  "reviewer": "Eval Results Reviewer",
+  "assessment_status": "PASS",
+  "score": 96,
+  "risk_level": "LOW",
+  "skill": "qa-quality-gate",
+  "skill_path": "C:\\Framework agnostico agentico\\skills\\qa-quality-gate\\SKILL.md",
+  "findings": [
+    {
+      "severity": "INFO",
+      "category": "ASSERTION_COMPLIANCE",
+      "message": "Los 5 evals y las 37 aserciones quedaron en PASS. Cada JSON emitido valido contra su esquema. El eval que debe detenerse no emite el resumen.",
+      "evidence": [
+        {
+          "path": "skills/qa-quality-gate-workspace/iteration-1",
+          "quote": "pass_rate 1.0 en grading.json de cada eval"
+        }
+      ]
+    },
+    {
+      "severity": "INFO",
+      "category": "UNMEASURED_DIMENSIONS",
+      "message": "No hay corrida without_skill ni medidor de tokens. Estabilidad y valor quedan fuera del denominador. La eficiencia queda en 70 porque no hay delta contra una corrida base: no es un conteo de tokens.",
+      "evidence": [
+        {
+          "path": "skills/qa-quality-gate-workspace/iteration-1/eval-1/with_skill/timing.json",
+          "quote": "total_tokens 0 y token_meter no instrumentado"
+        }
+      ]
+    }
+  ],
+  "recommendations": [
+    "Registrar una corrida without_skill antes de puntuar estabilidad y valor.",
+    "Instrumentar tokens por eval y guardar un intervalo propio."
+  ],
+  "resource_consumption": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "execution_time_seconds": 0
+  },
+  "assessment_artifact": "framework-assessment/qa-quality-gate-assessment/eval-review.json"
+}

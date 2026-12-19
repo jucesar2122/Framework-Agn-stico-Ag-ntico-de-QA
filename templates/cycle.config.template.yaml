@@ -12,6 +12,12 @@ project:
   pages_dir: src/pages
 
 pipeline:
+  - id: contexto
+    skill: qa-contexto
+    agent: qa-orchestrator
+    subagent: qa-input-validator
+    enabled: true
+    required: false
   - id: analisis
     skill: qa-analisis
     agent: qa-orchestrator

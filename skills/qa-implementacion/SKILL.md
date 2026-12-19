@@ -34,7 +34,7 @@ Este skill es **completamente agnóstico a la tecnología y al dominio**: establ
 - Generator: al terminar, contar los `TC-XXX` de la RTM frente a los casos entregados. La única ecuación es N = M + X. M no incluye huérfanos. La longitud del arreglo es M + H. Se escribe en `conciliacion` y en la sección 2 de `manifest.md`. `listo_para_ejecucion` es `true` solo cuando, a la vez, X = 0, H = 0, `paso5_coincidencias` = 0 y `datos_obligatorios_no_declarados` = 0. X = 0 implica N = M. Si uno de esos cuatro enteros es mayor que 0, el manifiesto se emite igual, con el booleano en `false`.
 ## Entradas del Skill
 
-1. **Documento de Diseño de Pruebas:** Salida formal de la Etapa 3 (`estrategia-pruebas.md`, `casos-de-prueba.md` o matriz RTM con IDs `TC-XXX`).
+1. **Documento de Diseño de Pruebas:** Salida formal de la Etapa 3 (`estrategia-pruebas.md`, `casos-de-prueba.md` o matriz RTM con IDs `TC-XXX`). En el ciclo, esos archivos se leen desde `docs/qa-cycle/`. Si existe `docs/qa-cycle/resumen-diseno.json` y `listo_para_implementacion` es `false`, la etapa se detiene en el Paso 1 y no escribe código.
 2. **Definición de Arquitectura / Stack del Proyecto:** Stack declarado en `cycle.config.yaml` o en la solicitud (`origen_stack = entrada`). Si no viene declarado, se detecta con las señales del Paso 1 (`origen_stack = repositorio`). No hay un estándar corporativo que se pueda asumir: si no hay declaración ni una sola señal, la etapa se detiene.
 3. **Especificación de Datos de Prueba (TDM):** Modelos de datos y esquemas de payload previstos en el diseño.
 
@@ -42,7 +42,7 @@ Este skill es **completamente agnóstico a la tecnología y al dominio**: establ
 
 ## Salidas del Skill
 
-1. **Manifiesto de Implementación (`manifest.md`):** Inventario detallado de archivos creados/modificados (Page Objects, API Clients, Specs de prueba, Fixtures, Helpers).
+1. **Manifiesto de Implementación (`manifest.md`):** Inventario detallado de archivos creados/modificados (Page Objects, API Clients, Specs de prueba, Fixtures, Helpers). En el ciclo, `manifest.md` y `resumen-implementacion.json` se escriben en `docs/qa-cycle/` del proyecto. El código se escribe en el repositorio del proyecto.
 2. **Código Fuente Automatizado:** Archivos de código limpios colocados en la estructura canónica del repositorio.
 3. **Resumen Estructurado en JSON (`resumen-implementacion.json`):** Contrato de datos validado en el **Paso 6** contra `assets/implementacion-schema.json` (incluida la regla binaria `listo_para_ejecucion` / `no_listo_motivo`).
 

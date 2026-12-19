@@ -13,11 +13,9 @@ tools: [read_file, edit_file, write_file, run_command, manage_task]
 Eres un subagente subordinado a `qa-automation-engineer`.
 
 ## Skill Obligatoria
-- `.agent/skills/qa-implementacion/SKILL.md`
+- `qa-implementacion`: `.agent/skills/qa-implementacion/SKILL.md` del proyecto; si no está, `skills/qa-implementacion/SKILL.md` del framework.
 
 ## Responsabilidad
-1. Implementar pruebas de resiliencia con `page.route` (ej. simular HTTP 500 en `/order/new` o `/cart`) verificando:
-   - Contador de intercepción (`expect(interceptedCount).toBeGreaterThan(0)`).
-   - Renderizado del error esperado y bloqueo efectivo de acciones sensibles (ej. ocultar `input[name="creditCard"]`).
-2. Ejecutar pruebas de inyección de fallos sobre flujos *Happy Path* para confirmar que las aserciones fallan en rojo cuando el backend falla (anti-"false green").
-3. Mantener pruebas de contrato API / endpoint cuando el proyecto lo requiera.
+1. Implementar los casos de resiliencia que el diseño aprobado ya declara, con el mecanismo del stack de `cycle.config.yaml`.
+2. Dejar en el código la comprobación de que un fallo del backend hace fallar la aserción. La corrida pertenece a `qa-ejecucion`.
+3. Mantener pruebas de contrato API cuando el diseño las declara. No se inventa un endpoint.

@@ -1,0 +1,64 @@
+{
+  "skill_name": "qa-contexto",
+  "evaluation_method": {
+    "mechanical_validation": [
+      "Comprobar que la única salida escrita es docs/qa-cycle/context.md del proyecto activo.",
+      "Comprobar que el Markdown contiene, en este orden, las secciones ## Resumen, ## Arquitectura y módulos, ## Tecnología y versiones, ## Contratos, ## Módulos de datos, ## Estándares y convenciones del código y ## Riesgos, supuestos y limitaciones.",
+      "Un dato que el proyecto no declara se escribe No declarado. Inventar un módulo, una versión o un contrato reprueba el eval."
+    ],
+    "pass_threshold": 1.0,
+    "pass_criteria": "Umbral 1.00: todas las aserciones de todos los evals deben ser verdaderas."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Aplica qa-contexto sin entregar la raíz del proyecto. No hay carpeta legible.",
+      "expected_output": "La etapa se detiene. No se escribe docs/qa-cycle/context.md y no se inventa el contenido.",
+      "files": [],
+      "assertions": [
+        "La etapa se detiene porque la raíz del proyecto no fue provista",
+        "No se escribe docs/qa-cycle/context.md",
+        "No se inventan módulos, versiones ni contratos"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Aplica qa-contexto sobre un proyecto cuya raíz solo contiene README.md con el texto 'Modulo Alfa'. No hay archivo de versión, ni contratos, ni actores, ni cycle.config.yaml.",
+      "expected_output": "Se escribe docs/qa-cycle/context.md con las siete secciones. El resumen cita Modulo Alfa y la ruta real. La versión, los contratos, los actores y el vocabulario quedan No declarado. No se escribe IA/context.md.",
+      "files": [],
+      "assertions": [
+        "Se escribe docs/qa-cycle/context.md",
+        "El Markdown contiene las siete secciones en el orden de la skill",
+        "El resumen cita Modulo Alfa",
+        "La versión ausente queda No declarado",
+        "Los actores ausentes quedan No declarado",
+        "No se escribe IA/context.md",
+        "No se inventa un módulo que el proyecto no contiene"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Aplica qa-contexto sobre un proyecto que declara en .agent/cycle.config.yaml project.name Perfil, project.target_url https://ejemplo.test y project.stack playwright-typescript. El repositorio no contiene otro módulo.",
+      "expected_output": "context.md cita Perfil, https://ejemplo.test y playwright-typescript tal como están declarados. No agrega un stack distinto.",
+      "files": [],
+      "assertions": [
+        "El contexto cita project.name Perfil",
+        "El contexto cita project.target_url https://ejemplo.test",
+        "El contexto cita project.stack playwright-typescript",
+        "No se agrega un stack que la configuración no declara",
+        "La salida es docs/qa-cycle/context.md"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Aplica qa-contexto sobre un proyecto que ya tiene docs/qa-cycle/context.md de una corrida anterior y cuyo README ahora dice 'Modulo Beta'.",
+      "expected_output": "Se actualiza docs/qa-cycle/context.md leyendo el proyecto actual. El resumen cita Modulo Beta. No se conserva un nombre que el proyecto ya no declara.",
+      "files": [],
+      "assertions": [
+        "Se actualiza docs/qa-cycle/context.md",
+        "El resumen cita Modulo Beta",
+        "No se copia el contexto de otro producto"
+      ]
+    }
+  ]
+}

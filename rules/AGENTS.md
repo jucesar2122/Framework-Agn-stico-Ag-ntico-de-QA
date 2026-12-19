@@ -31,7 +31,7 @@ Estas reglas rigen para todos los agentes y subagentes del ciclo QA al operar so
    - Las reglas de negocio y criterios de aceptación se definen **antes** de inspeccionar la UI.
    - Si un análisis dice *"Documentar el comportamiento observado"* en lugar de validar contra una regla de negocio, **falta una decisión**: debe marcarse como `"No declarado"` y detener/pausar en `qa-quality-gate`.
 2. **Generator (Reconciliación Pedido vs. Código):**
-   - Al terminar de implementar, contar explícitamente **lo que se pidió** (`TC-XXX` en `TRACE-MATRIX.md`) frente a **lo que llegó al código** (`*.spec.ts`), reportando 0 casos huérfanos y 0 casos omitidos.
+   - Al terminar de implementar, contar explícitamente **lo que se pidió** (`TC-XXX` en `TRACE-MATRIX.md`) frente a **lo que llegó al código** de la suite del stack declarado, reportando 0 casos huérfanos y 0 casos omitidos. La ecuación es N = M + X.
 3. **Healer (Auditar el diff antes que el resultado verde):**
    - Antes de dar por bueno un test reparado, revisar **todo lo que cambió** en el código y confirmar que no se debilitaron aserciones ni se deshabilitaron validaciones. **Apagar un test no es arreglarlo.**
    - Un cambio de localizador o de sincronización, con la regla de negocio igual, puede aceptarse. Un cambio del valor esperado o de la regla de negocio es un defecto: no se acepta el parche para forzar el verde.

@@ -2,7 +2,7 @@
   "name": "qa-cycle-framework",
   "displayName": "QA Cycle Agentic Framework (SQAF)",
   "version": "1.0.0",
-  "description": "Framework agnóstico multi-agente (4 agentes + 7 subagentes + 10 skills SQAF) para orquestar el ciclo completo de QA con compuertas anti-alucinación.",
+  "description": "Framework agnóstico multi-agente (4 agentes + 7 subagentes + skills SQAF, incluida qa-contexto) para orquestar el ciclo completo de QA con compuertas anti-alucinación.",
   "author": "Julio Delamar — TesteandoYa LLC",
   "suggestedPrompts": [
     "Ejecuta qa-orchestrator leyendo .agent/cycle.config.yaml sobre esta historia de usuario",

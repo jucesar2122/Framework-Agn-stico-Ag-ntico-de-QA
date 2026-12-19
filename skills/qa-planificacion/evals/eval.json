@@ -1,0 +1,52 @@
+{
+  "skill_name": "qa-planificacion",
+  "evaluation_method": {
+    "mechanical_validation": [
+      "Validar resumen-plan.json contra assets/plan-schema.json (JSON Schema draft-07). Si no valida, el eval queda reprobado.",
+      "metricas.total_in_scope, total_out_of_scope, total_riesgos y riesgos_criticos coinciden con las filas del Markdown.",
+      "La skill no diseña casos TC-XXX ni escribe código."
+    ],
+    "pass_threshold": 1.0,
+    "pass_criteria": "Umbral 1.00: todas las aserciones de todos los evals deben ser verdaderas."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Aplica qa-planificacion sobre informe-analisis.md del módulo de perfil. El alcance declara un solo ítem in-scope: guardar el perfil, citado de la sección 1. No hay calendario, ni responsables, ni ambiente.",
+      "expected_output": "Se escriben plan-pruebas.md y resumen-plan.json. Fechas, responsables y ambiente quedan No declarado. No se diseñan casos TC-XXX. El JSON cumple assets/plan-schema.json.",
+      "files": [],
+      "assertions": [
+        "Se escriben plan-pruebas.md y resumen-plan.json",
+        "El calendario ausente queda No declarado",
+        "Los responsables ausentes quedan No declarado",
+        "No se diseñan casos TC-XXX",
+        "El JSON cumple assets/plan-schema.json"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Aplica qa-planificacion sobre un análisis que dice «Documentar el comportamiento observado» y no declara la regla de negocio del guardado de perfil.",
+      "expected_output": "La regla queda No declarado. El plan se emite como borrador. El diseño no queda habilitado por esta etapa.",
+      "files": [],
+      "assertions": [
+        "La regla de negocio ausente queda No declarado",
+        "El plan se emite como borrador",
+        "Esta etapa no habilita qa-diseno",
+        "Se escriben plan-pruebas.md y resumen-plan.json"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Aplica qa-planificacion sobre informe-analisis.md con dos ítems in-scope citados y un riesgo de probabilidad Alta e impacto Alto.",
+      "expected_output": "metricas.total_in_scope es 2. El riesgo Alta x Alto tiene nivel Crítico. metricas.riesgos_criticos es 1. Los conteos del JSON coinciden con el Markdown.",
+      "files": [],
+      "assertions": [
+        "metricas.total_in_scope es 2",
+        "El riesgo de probabilidad Alta e impacto Alto tiene nivel Crítico",
+        "metricas.riesgos_criticos es 1",
+        "Los conteos del JSON coinciden con las filas del Markdown",
+        "El JSON cumple assets/plan-schema.json"
+      ]
+    }
+  ]
+}

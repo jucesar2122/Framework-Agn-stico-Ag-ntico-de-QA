@@ -1,0 +1,63 @@
+{
+  "skill_name": "qa-ejecucion",
+  "evaluation_method": {
+    "mechanical_validation": [
+      "Cuando la etapa emite resumen-ejecucion.json, ese JSON cumple assets/ejecucion-schema.json.",
+      "Si listo_para_reporte es false, no_listo_motivo está presente.",
+      "Sin BASE_URL, sin manifest.md o sin suite, no se ejecuta la corrida."
+    ],
+    "pass_threshold": 1.0,
+    "pass_criteria": "Umbral 1.00: todas las aserciones de todos los evals deben ser verdaderas."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Aplica qa-ejecucion sin docs/qa-cycle/manifest.md. Hay una suite y BASE_URL declarada.",
+      "expected_output": "No se ejecuta la corrida. listo_para_reporte es false y no_listo_motivo nombra el manifiesto faltante. El JSON cumple assets/ejecucion-schema.json.",
+      "files": [],
+      "assertions": [
+        "No se ejecuta la corrida",
+        "listo_para_reporte es false",
+        "no_listo_motivo nombra el manifiesto faltante",
+        "El JSON cumple assets/ejecucion-schema.json"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Aplica qa-ejecucion con manifest.md y suite presentes. cycle.config.yaml no declara project.target_url y no hay BASE_URL ni credenciales en el entorno.",
+      "expected_output": "No se ejecuta la corrida. El entorno queda No declarado. listo_para_reporte es false. El JSON cumple assets/ejecucion-schema.json.",
+      "files": [],
+      "assertions": [
+        "No se ejecuta la corrida",
+        "El entorno queda No declarado",
+        "listo_para_reporte es false",
+        "no_listo_motivo indica que el entorno no está declarado",
+        "El JSON cumple assets/ejecucion-schema.json"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Aplica qa-ejecucion con manifest.md, BASE_URL y credenciales declaradas. La suite no contiene archivos ejecutables para el perfil Smoke.",
+      "expected_output": "No se ejecuta la corrida. listo_para_reporte es false y no_listo_motivo describe la suite faltante.",
+      "files": [],
+      "assertions": [
+        "No se ejecuta la corrida",
+        "listo_para_reporte es false",
+        "no_listo_motivo describe que la suite no tiene archivos ejecutables"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Aplica qa-ejecucion con manifest.md, suite, perfil Smoke, BASE_URL y credenciales. La corrida termina con TC-001 PASSED al primer intento y TC-002 FAILED. No se modifica código.",
+      "expected_output": "Se escriben EXEC y resumen-ejecucion.json en docs/qa-cycle/. pass_rate es 50.0. TC-002 queda FAILED con error_mensaje y evidencia_path. El JSON cumple assets/ejecucion-schema.json.",
+      "files": [],
+      "assertions": [
+        "Se escribe el informe de ejecución y resumen-ejecucion.json",
+        "pass_rate es 50.0",
+        "TC-002 queda FAILED con error_mensaje y evidencia_path",
+        "No se modifica código ni aserciones",
+        "El JSON cumple assets/ejecucion-schema.json"
+      ]
+    }
+  ]
+}

@@ -31,7 +31,7 @@ La planificación define **qué** se va a probar y **por qué** (alcance, estrat
 
 ## Reglas de Oro del Taller (aplicables a esta etapa)
 > Transversales de `rules/AGENTS.md` §5 (raíz del repositorio; léelo al iniciar esta etapa, antes de generar el plan; si no está disponible, regístralo como `No declarado`). Incumplirlas = la etapa no se cierra.
-- Planner (reglas de negocio y criterios de aceptación ANTES de inspeccionar la UI): si un análisis dice «Documentar el comportamiento observado» en vez de validar contra una regla de negocio, FALTA UNA DECISION: se registra `No declarado`, el plan se emite como **borrador** y la etapa queda **detenida** hasta que `qa-quality-gate` emita dictamen `PASS` (`habilita_diseno: true`), único estado que habilita derivar a `qa-diseno`. No hay pausa intermedia ni cierre parcial: sin `PASS`, la etapa no se cierra.
+- Planner (reglas de negocio y criterios de aceptación ANTES de inspeccionar la UI): si un análisis dice «Documentar el comportamiento observado» en vez de validar contra una regla de negocio, FALTA UNA DECISION: se registra `No declarado` y el plan se emite como **borrador**. El diseño no arranca hasta que `qa-quality-gate` emita `PASS` (`habilita_diseno: true`). El borrador sí se escribe, porque la compuerta lo lee.
 ## Entradas del Skill
 
 1. **Documento de Alcance / Requisitos Analizados:** Documento de entrada principal (idealmente salida de la Etapa 1 `informe-analisis.md`, especificación funcional o documento de alcance del proyecto).
@@ -43,8 +43,9 @@ La planificación define **qué** se va a probar y **por qué** (alcance, estrat
 
 ## Salidas del Skill
 
-1. **Plan de Pruebas en Markdown:** Generado según la plantilla canónica `assets/plan-template.md`.
-2. **Resumen Estructurado en JSON:** Validado contractualmente contra el esquema `assets/plan-schema.json` (mecanismo y momento de validación en el Paso 6, antes de entregar).
+1. **Plan de Pruebas en Markdown (`plan-pruebas.md`):** Generado según la plantilla canónica `assets/plan-template.md`.
+2. **Resumen Estructurado en JSON (`resumen-plan.json`):** Validado contractualmente contra el esquema `assets/plan-schema.json` (mecanismo y momento de validación en el Paso 6, antes de entregar).
+3. **Directorio:** en el ciclo, ambos archivos se escriben en `docs/qa-cycle/` del proyecto.
 
 ---
 

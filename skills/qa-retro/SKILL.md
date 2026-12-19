@@ -46,7 +46,7 @@ Este skill es **completamente agnóstico a la metodología y tecnología**: apli
 2. **Inventario de Deuda Técnica de QA:** Lista priorizada de áreas de fragilidad para la Etapa 8 (`qa-mantenimiento`).
 3. **Resumen Estructurado en JSON (`resumen-retro.json`):** Contrato de datos validado contra `assets/retro-schema.json`.
 
-> **Directorio de escritura:** ambos ficheros se escriben en `salidas/qa-retro/` dentro del directorio de trabajo del proyecto (crear la subcarpeta si no existe): `salidas/qa-retro/retrospectiva-calidad.md` y `salidas/qa-retro/resumen-retro.json`. No se escribe ningún otro artefacto.
+> **Directorio de escritura:** ambos ficheros se escriben en `docs/qa-cycle/` del proyecto (crear la carpeta si no existe): `docs/qa-cycle/retrospectiva-calidad.md` y `docs/qa-cycle/resumen-retro.json`. No se escribe ningún otro artefacto.
 
 ---
 
@@ -86,7 +86,7 @@ Este skill es **completamente agnóstico a la metodología y tecnología**: apli
   - **T** (Temporalizado): Plazo o hito límite.
 
 ### Paso 6: Generación del Informe de Retrospectiva y Resumen JSON
-- Cargar la plantilla `assets/retro-template.md` (fuente de verdad de la sección «Plantilla de Salida») y consolidar el informe en Markdown y el JSON estructurado para alimentar a `qa-mantenimiento`; escribir ambos en `salidas/qa-retro/` (véase «Salidas del Skill»).
+- Cargar la plantilla `assets/retro-template.md` (fuente de verdad de la sección «Plantilla de Salida») y consolidar el informe en Markdown y el JSON estructurado para alimentar a `qa-mantenimiento`; escribir ambos en `docs/qa-cycle/` (véase «Salidas del Skill»).
 - **Evaluar la regla de cierre `listo_para_mantenimiento` (aquí se evalúa y aquí se escribe):**
   - (a) revisar `plan_accion_smart`: toda acción debe traer `responsable` y `plazo` no vacíos;
   - (b) revisar `causas_raiz`: toda `causa_raiz_final` debe identificar una causa concreta (el `pattern` del esquema rechaza el marcador `No declarado`);

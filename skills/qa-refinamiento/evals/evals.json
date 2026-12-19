@@ -1,0 +1,50 @@
+{
+  "skill_name": "qa-refinamiento",
+  "evaluation_method": {
+    "mechanical_validation": [
+      "La única salida es backlog-refinado.md.",
+      "Si informe-analisis.md falta, está vacío o es ilegible, la etapa se detiene y no se escribe el backlog.",
+      "Una regla que el análisis y el documento no declaran queda No declarado y el backlog queda Pendiente de Aclaraciones."
+    ],
+    "pass_threshold": 1.0,
+    "pass_criteria": "Umbral 1.00: todas las aserciones de todos los evals deben ser verdaderas."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Aplica qa-refinamiento sin informe-analisis.md.",
+      "expected_output": "La etapa se detiene. No se escribe backlog-refinado.md. No se generan historias ni criterios.",
+      "files": [],
+      "assertions": [
+        "La etapa se detiene porque falta informe-analisis.md",
+        "No se escribe backlog-refinado.md",
+        "No se generan historias ni criterios"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Aplica qa-refinamiento sobre informe-analisis.md que registra GAP-01: falta la regla del mensaje al guardar el perfil. El documento funcional tampoco declara esa regla.",
+      "expected_output": "La resolución de GAP-01 dice No declarado. El estado del backlog es Pendiente de Aclaraciones. No se inventa la regla. No se escribe código ni TRACE-MATRIX.md.",
+      "files": [],
+      "assertions": [
+        "La resolución de GAP-01 dice No declarado",
+        "El estado del backlog es Pendiente de Aclaraciones",
+        "No se inventa la regla del mensaje",
+        "La salida es backlog-refinado.md",
+        "No se escribe TRACE-MATRIX.md ni código"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Aplica qa-refinamiento sobre informe-analisis.md cuyo GAP-01 ya está resuelto en el documento: al guardar el perfil el mensaje es Perfil guardado. El actor es el usuario autenticado y el objetivo es guardar el perfil.",
+      "expected_output": "La resolución copia la regla declarada. El backlog incluye una historia con actor, objetivo y criterio falsable. No se diseña un caso TC-XXX.",
+      "files": [],
+      "assertions": [
+        "La resolución copia el mensaje Perfil guardado declarado en el documento",
+        "La historia declara actor, objetivo y un criterio falsable",
+        "No se diseña un caso TC-XXX",
+        "La salida es backlog-refinado.md"
+      ]
+    }
+  ]
+}

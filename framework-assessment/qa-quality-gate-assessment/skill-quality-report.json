@@ -1,0 +1,49 @@
+{
+  "report_metadata": {
+    "framework": "skill-quality-assurance-framework",
+    "skill_name": "qa-quality-gate",
+    "report_timestamp": "2026-12-19T01:14:24Z",
+    "assessment_run_id": "trz-20261219-agnostico-v12",
+    "workflow_health": "PASS"
+  },
+  "assessment_summary": {
+    "design_score": 85,
+    "execution_score": 96,
+    "overall_score": 90,
+    "risk_level": "MEDIUM",
+    "recommendation": "APPROVED"
+  },
+  "reviewer_status": {
+    "intent_review": "COMPLETED",
+    "instruction_review": "COMPLETED",
+    "qa_review": "COMPLETED",
+    "eval_review": "COMPLETED"
+  },
+  "validation_summary": {
+    "missing_artifacts": [],
+    "failed_validations": [],
+    "repair_attempts": 0
+  },
+  "key_findings": [
+    "intent: La description dice que hace la compuerta y cuando activarla: PASS, HOLD o BLOCK antes de qa-diseno.",
+    "instruction: El Paso 1 ordena BLOCK cuando no hay artefacto utilizable. La Precedencia 1 exige un hallazgo Bloqueante segun la rubrica del Paso 3, y esa rubrica no nombra el caso de cero artefactos.",
+    "qa: El Paso 1 abre las fuentes con por ejemplo y no enumera cuales son obligatorias. Dos corridas pueden auditar conjuntos distintos.",
+    "Los 5 evals y las 37 aserciones quedaron en PASS. Cada JSON emitido valido contra su esquema. El eval que debe detenerse no emite el resumen."
+  ],
+  "recommended_actions": [
+    "Conservar los tres veredictos y la detencion en HOLD y BLOCK.",
+    "Incluir la ausencia total de artefactos como caso Bloqueante de la rubrica.",
+    "Definir que campo es critico antes de mapear Alta o Media a HOLD.",
+    "Enumerar los artefactos obligatorios y los opcionales en el Paso 1."
+  ],
+  "resource_consumption": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "execution_time_seconds": 0
+  },
+  "assessment_artifacts": {
+    "skill_assessment": "framework-assessment/qa-quality-gate-assessment/skill-quality-report.md",
+    "eval_assessment": "framework-assessment/qa-quality-gate-assessment/eval-review.json"
+  }
+}

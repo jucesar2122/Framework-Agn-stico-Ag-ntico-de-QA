@@ -2,8 +2,8 @@
   "report_metadata": {
     "framework": "skill-quality-assurance-framework",
     "skill_name": "qa-diseno",
-    "report_timestamp": "2026-12-16T21:54:12Z",
-    "assessment_run_id": "trz-20261216-agnostico-v11",
+    "report_timestamp": "2026-12-19T01:14:24Z",
+    "assessment_run_id": "trz-20261219-agnostico-v12",
     "workflow_health": "PASS"
   },
   "assessment_summary": {
@@ -25,20 +25,17 @@
     "repair_attempts": 0
   },
   "key_findings": [
-    "Intent Reviewer: La description activa el skill con cuatro pedidos (plan, casos, técnica ISTQB o Gherkin) y el cuerpo solo define un paquete de nueve pasos. Sin decisión humana la etapa termina en borrador bloqueado. Quien pide uno de los cuatro recibe el p",
-    "Intent Reviewer: El rol se titula Automation Architect y el paso 5 exige, para UI, getByRole, getByLabel, getByTestId, getByPlaceholder, CSS o XPath. El paso 8 fija flakiness inferior al 2 % en una etapa que no ejecuta pruebas. El artefacto sigue atado a lo",
-    "Instruction Reviewer: no_listo_motivo del bloqueo por listas distintas no tiene una sola redacción. El paso 4 nombra el TC-XXX, en singular. El paso 9 nombra los TC-XXX, en plural. Las reglas de determinismo vuelven al singular y hablan del TC-XXX faltante. Con ",
-    "Instruction Reviewer: La fila de ejemplo del Sign-Off deja la decisión Pendiente junto al marcador [AAAA-MM-DD]. La skill ordena omitir fecha_decision cuando la decisión es Pendiente y prohíbe No declarado en un campo de fecha. Completar esa fila con la fecha de",
-    "Eval Results Reviewer: En los evals 2 y 3, aprobador es Product Owner y fecha_decision es 2026-12-16. El prompt afirma que hay aprobador y fecha y no trae esos literales. Las aserciones de presencia se cumplen.",
-    "Eval Results Reviewer: Los cinco timing.json comparten el intervalo 2026-12-16T20:28:00Z a 2026-12-16T20:35:31Z y 451.0 segundos. Reloj idéntico: True. Tokens: [9782, 9617, 9526, 9502, 9618]. Con una sola corrida por eval no se asigna stability_score. performance"
+    "intent: La description activa el skill con cuatro pedidos y el cuerpo define un paquete de nueve pasos. Sin decision humana la etapa termina en borrador bloqueado.",
+    "instruction: El origen trazable y el juicio mixto ya son predicados: sin cita el valor es No declarado y el TC no entra en escenarios_aprobados; el juicio mixto no crea un valor nuevo de Automatizar (HITL) ni un TC nuevo.",
+    "qa: El esquema rechaza propiedades extra. APROBADO exige aprobador, fecha y escenarios no vacios. Pendiente fuerza listo_para_implementacion en false y escenarios vacios.",
+    "Los 7 evals y las 47 aserciones quedaron en PASS. Cada JSON emitido valido contra su esquema. El eval que debe detenerse no emite el resumen."
   ],
   "recommended_actions": [
-    "Reescribir la description para decir que cualquiera de los cuatro pedidos produce el paquete de nueve pasos y que, sin decisión humana, la salida es un borrador bloqueado.",
-    "Reservar el rol a diseñador de pruebas. Pedir localización por canal sin imponer getByRole, getByLabel, getByTestId ni getByPlaceholder, y mover el umbral de flakiness a la etapa que ejecuta.",
-    "Dejar una sola formulación de no_listo_motivo y exigir que nombre todos los TC-XXX de la diferencia simétrica.",
-    "En la fila de ejemplo del Sign-Off, dejar la fecha vacía cuando la decisión es Pendiente.",
-    "Escribir en los prompts 2 y 3 el nombre del aprobador y la fecha como literales.",
-    "Registrar un intervalo propio por eval. Dejar without_skill sin número hasta que esa corrida exista."
+    "Reescribir la description para decir que cualquiera de los cuatro pedidos produce el paquete completo y que, sin decision humana, la salida es un borrador bloqueado.",
+    "Pedir localizacion por canal sin imponer una libreria, y mover el umbral de flakiness a la etapa que ejecuta.",
+    "Dejar una sola formulacion de no_listo_motivo para la diferencia de listas.",
+    "En el ejemplo del Sign-Off, dejar la fecha vacia cuando la decision es Pendiente.",
+    "Mantener el comando de validacion alineado con el allOf del esquema."
   ],
   "resource_consumption": {
     "input_tokens": 0,

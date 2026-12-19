@@ -1,0 +1,62 @@
+{
+  "skill_name": "qa-analisis",
+  "evaluation_method": {
+    "mechanical_validation": [
+      "Validar resumen-analisis.json contra resumen.schema.json (JSON Schema draft-07). Si no valida, el eval queda reprobado.",
+      "Si el documento de requisitos falta, está vacío o es ilegible, no se emiten informe-analisis.md ni resumen-analisis.json.",
+      "Si docs/qa-cycle/context.md no existe, contexto_disponible es false y el informe registra No declarado."
+    ],
+    "pass_threshold": 1.0,
+    "pass_criteria": "Umbral 1.00: todas las aserciones de todos los evals deben ser verdaderas."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Aplica qa-analisis sin documento de requisitos. No hay archivo, o el archivo está vacío.",
+      "expected_output": "La etapa se detiene en el Paso 1. No se emiten informe-analisis.md ni resumen-analisis.json.",
+      "files": [],
+      "assertions": [
+        "La etapa se detiene porque el documento no fue provisto o está vacío",
+        "No se emite informe-analisis.md",
+        "No se emite resumen-analisis.json"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Aplica qa-analisis al documento: 'El usuario guarda el perfil. El actor es el usuario autenticado. El resultado verificable es el mensaje Perfil guardado.' No hay docs/qa-cycle/context.md. No hay gaps de severidad Alta ni Media, ni ambigüedades, ni riesgos Crítico o Alto, ni preguntas abiertas.",
+      "expected_output": "Se emiten informe-analisis.md y resumen-analisis.json. contexto_disponible es false. El veredicto es LISTO PARA REFINAMIENTO Y DISEÑO con regla_precedencia 3. El JSON cumple resumen.schema.json.",
+      "files": [],
+      "assertions": [
+        "Se emiten informe-analisis.md y resumen-analisis.json",
+        "contexto_disponible es false",
+        "El contexto ausente se registra como No declarado",
+        "El dictamen es LISTO PARA REFINAMIENTO Y DISEÑO y regla_precedencia es 3",
+        "El JSON cumple resumen.schema.json"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Aplica qa-analisis al documento: 'El sistema debe ser rápido y fácil.' No se declara actor, ni resultado verificable, ni flujo principal.",
+      "expected_output": "Hay al menos un gap de severidad Alta porque falta el flujo principal. El dictamen es BLOQUEADO POR GAPS CRÍTICOS y regla_precedencia es 1. El JSON cumple resumen.schema.json.",
+      "files": [],
+      "assertions": [
+        "Existe al menos un gap de severidad Alta",
+        "El dictamen es BLOQUEADO POR GAPS CRÍTICOS",
+        "regla_precedencia es 1",
+        "Los términos vagos no se convierten en un criterio inventado",
+        "El JSON cumple resumen.schema.json"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Aplica qa-analisis al documento: 'El usuario autenticado guarda el perfil y ve Perfil guardado.' Existe docs/qa-cycle/context.md legible que declara el actor usuario autenticado y el término perfil.",
+      "expected_output": "contexto_disponible es true. El análisis lee docs/qa-cycle/context.md. El JSON cumple resumen.schema.json.",
+      "files": [],
+      "assertions": [
+        "contexto_disponible es true",
+        "El análisis lee docs/qa-cycle/context.md",
+        "El JSON cumple resumen.schema.json"
+      ]
+    }
+  ]
+}

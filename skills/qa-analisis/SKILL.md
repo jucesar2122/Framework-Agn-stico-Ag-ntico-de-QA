@@ -38,7 +38,7 @@ Tu propósito en la **Etapa 1 del ciclo de vida de QA** es someter cualquier esp
 ## Entradas del Skill
 
 1. **Documento de Requerimientos:** Ruta o contenido del archivo en Markdown o texto con la especificación funcional o historia de usuario.
-2. **Contexto del Proyecto (`context.md`):** Archivo opcional que detalla el dominio de negocio, actores, vocabulario y arquitectura. Si el archivo no existe o no se proporciona, se registra explícitamente en el reporte como `No declarado`.
+2. **Contexto del Proyecto (`docs/qa-cycle/context.md`):** Archivo opcional que detalla el dominio de negocio, actores, vocabulario y arquitectura. Lo genera `qa-contexto`. Si el archivo no existe o no se proporciona, se registra explícitamente en el reporte como `No declarado`.
 3. **Fuente Visual / Backend (Opcional - Modo Lectura):** URLs de la aplicación, capturas, wireframes o Swagger/OpenAPI para verificación pasiva.
 4. **Referencias Transversales (Opcional):** `rules/AGENTS.md` §5, resuelto desde la raíz del framework (`../../rules/AGENTS.md`). Si no existe o no se proporciona, se aplican las Reglas de Oro declaradas en este skill y el análisis continúa sin detenerse.
 
@@ -48,6 +48,7 @@ Tu propósito en la **Etapa 1 del ciclo de vida de QA** es someter cualquier esp
 
 1. **Informe de Análisis en Markdown (`informe-analisis.md`):** Siguiendo estrictamente la plantilla provista en la Sección 4.
 2. **Resumen Estructurado en JSON (`resumen-analisis.json`):** Cumpliendo rigurosamente con el esquema `resumen.schema.json`.
+3. **Directorio:** en el ciclo, ambos archivos se escriben en `docs/qa-cycle/` del proyecto. Si el análisis pausa antes del veredicto, se escribe solo `informe-analisis.md`.
 
 ---
 
@@ -56,7 +57,7 @@ Tu propósito en la **Etapa 1 del ciclo de vida de QA** es someter cualquier esp
 ### Paso 1: Ingestión, Registro de Contexto y Verificación de Entradas
 1. Leer el documento de requisitos provisto.
    - **Condición de parada (entrada inválida):** si el documento no fue provisto, está vacío o no es legible, se detiene el análisis en este Paso: se notifica al solicitante la entrada inválida, no se ejecutan los Pasos 2-6 y no se emiten `informe-analisis.md` ni `resumen-analisis.json`.
-2. Comprobar la existencia y legibilidad del archivo de contexto (`context.md`).
+2. Comprobar la existencia y legibilidad del archivo de contexto (`docs/qa-cycle/context.md`).
    - Si existe y es legible: Extraer actores, negocio, reglas de negocio, criterios de aceptación y términos clave; en el JSON se registra `contexto_disponible: true`.
    - Si NO existe, está vacío o no es legible: Asignar formalmente el valor `No declarado` en el informe y registrar `contexto_disponible: false` en el JSON.
 3. Identificar la fuente visual/técnica de referencia si fue provista (inspección pasiva). La inspección de UI/Swagger se realiza únicamente después de extraer, en el punto 2 de este Paso, las reglas de negocio y criterios de aceptación (Regla de Oro «Planner»).

@@ -1,100 +1,44 @@
 {
-  "trace_id": "trz-20261215-agnostico-v4",
+  "trace_id": "trz-20261219-agnostico-v12",
   "reviewer": "Instruction Reviewer",
   "assessment_status": "PASS",
   "score": 81,
   "risk_level": "MEDIUM",
+  "skill": "qa-quality-gate",
+  "skill_path": "C:\\Framework agnostico agentico\\skills\\qa-quality-gate\\SKILL.md",
   "findings": [
     {
       "severity": "ERROR",
       "category": "DETERMINISM_INTERNAL_CONTRADICTION",
-      "message": "Contradicción interna entre el Paso 1 y la rúbrica de severidad: el Paso 1 obliga a emitir BLOCK (Precedencia 1) cuando no existe ningún artefacto fuente utilizable, pero la rúbrica del Paso 3 solo genera severidad 'Bloqueante' para (a) ausencia total de criterios de aceptación falsables, (b) contradicción funcional grave y (c) falta total de actor/objetivo/resultado verificable; el escenario 'sin artefactos fuente' no produce ningún hallazgo 'Bloqueante', por lo que la condición de la Precedencia 1 no puede derivarse de forma consistente desde la rúbrica.",
-      "evidence": "SKILL.md línea 37 (Paso 1: 'el Paso 4 emitirá BLOCK (Precedencia 1, accion_flujo: DETENER_Y_ESPERAR)') vs. línea 51 (rúbrica Bloqueante, casos a/b/c) vs. línea 59 (Precedencia 1: 'existe al menos un hallazgo de severidad Bloqueante según la rúbrica del Paso 3'). Un ejecutor que siga solo el Paso 4 podría clasificar el caso como 'Media' -> HOLD, contradiciendo el BLOCK prescrito en la línea 37."
+      "message": "El Paso 1 ordena BLOCK cuando no hay artefacto utilizable. La Precedencia 1 exige un hallazgo Bloqueante segun la rubrica del Paso 3, y esa rubrica no nombra el caso de cero artefactos.",
+      "evidence": [
+        {
+          "path": "skills/qa-quality-gate/SKILL.md",
+          "quote": "si no existe ningún artefacto fuente utilizable"
+        }
+      ]
     },
     {
       "severity": "ERROR",
       "category": "DETERMINISM_TESTABILITY",
-      "message": "Selectores de criticidad sin definir en la rúbrica de severidad: los términos 'requisito clave', 'campo no crítico', 'impacto acotado' e 'ítem no esencial' no tienen regla de determinación verificable, por lo que la asignación Alta/Media/Baja depende del juicio del evaluador y, vía mapeo severidad->precedencia, puede cambiar el veredicto entre PASS y HOLD con las mismas entradas.",
-      "evidence": "SKILL.md línea 52 ('criterios presentes pero no falsables en un requisito clave'), línea 53 ('dato No declarado con impacto acotado en un campo no crítico del diseño, término vago sin criterio medible en un ítem no esencial') y línea 55 (mapeo: Alta/Media abiertos => 2 HOLD; solo Baja => candidato a 3 PASS). No existe en la skill una lista o criterio que defina qué campo/ítem es 'crítico' o 'esencial'."
-    },
-    {
-      "severity": "WARNING",
-      "category": "INSTRUCTION_CLARITY",
-      "message": "Desalineación entre el lenguaje del control 1 del Paso 2 y la rúbrica del Paso 3: el control exige resultado verificable 'sin ambigüedades bloqueantes', pero la rúbrica solo eleva a 'Bloqueante' la ausencia total; una ambigüedad parcial pero bloqueante cae a 'Media' (HOLD) en lugar de bloquear el diseño, y el efecto operativo de la ambigüedad bloqueante queda subclasificado por inferencia.",
-      "evidence": "SKILL.md línea 41 (control 1: 'objetivo claro, actor y resultado verificable sin ambigüedades bloqueantes') vs. línea 51 (Bloqueante exige 'ausencia total' / 'faltan por completo') vs. línea 53 (Media cubre 'ambigüedad con acción requerida distinta de Ninguna')."
-    },
-    {
-      "severity": "WARNING",
-      "category": "DETERMINISM",
-      "message": "Regla de desempate subjetiva: 'ante la duda, asigna el nivel inferior' no define cuándo existe 'duda' ni aporta un criterio de desempate reproducible entre dos niveles igualmente aplicables, lo que reduce la testabilidad de la clasificación de severidad.",
-      "evidence": "SKILL.md línea 50 (Paso 3: 'Rúbrica de severidad (evalúa los niveles en orden; ante la duda, asigna el nivel inferior)')."
-    },
-    {
-      "severity": "WARNING",
-      "category": "COMPLETENESS",
-      "message": "Hueco de clasificación para bloqueos abiertos CON responsable: el nivel 'Alta' solo cubre 'bloqueo técnico/funcional abierto sin responsable', el control 4 pide identificar bloqueos abiertos en general y la Precedencia 3 exige 'no hay bloqueos abiertos'; no existe nivel de severidad explícito para un bloqueo abierto con responsable asignado, que solo puede resolverse por inferencia a 'Media'.",
-      "evidence": "SKILL.md línea 44 (control 4: 'bloqueos técnicos/funcionales abiertos'), línea 52 (Alta: 'bloqueo técnico/funcional abierto sin responsable'), línea 61 (Precedencia 3: 'no hay bloqueos abiertos')."
-    },
-    {
-      "severity": "WARNING",
-      "category": "EXTERNAL_DEPENDENCIES",
-      "message": "La skill asume convenciones y artefactos externos sin instrucción de contingencia, pese a declararse autocontenida: no se define cómo evaluar el control de trazabilidad cuando los artefactos fuente no usan los identificadores o nombres de archivo esperados.",
-      "evidence": "SKILL.md línea 30 ('Regla transversal autocontenida en esta skill (sin dependencia de archivos externos)'), línea 35 ('backlog-refinado.md', 'context.md o similar'), línea 42 ('GAP-XX', 'AMB-XX', 'RIE-XX', 'RES-XX'). Falta una ruta 'No declarado' explícita para el caso de ausencia de esas convenciones."
-    },
-    {
-      "severity": "WARNING",
-      "category": "CLARITY_RESPONSIBILITIES",
-      "message": "Términos 'Planner' y 'UI' usados en la Regla de Oro sin definirse en la skill; el rol que debe aplicar la regla y el contexto de inspección de UI no se declaran, lo que dificulta aplicar de forma determinista el control 5 del Paso 2 que la ejecuta.",
-      "evidence": "SKILL.md líneas 29-31 (Regla de Oro: 'Planner: reglas de negocio y criterios de aceptacion ANTES de inspeccionar la UI') frente a línea 45 (control 5), donde no se nombra al 'Planner' ni se define el alcance de 'UI'."
-    },
-    {
-      "severity": "WARNING",
-      "category": "INSTRUCTION_REDUNDANCY",
-      "message": "La regla de detención/espera está duplicada en cuatro ubicaciones y la Regla de Oro duplica el control 5; las copias son coherentes hoy, pero mantener múltiples fuentes incrementa el riesgo de divergencia futura entre versiones.",
-      "evidence": "SKILL.md línea 24 (REGLA ESTRICTA DE DETENCIÓN), línea 31 (Regla de Oro) vs. línea 45 (control 5, misma condición), línea 75 (Reglas de Determinismo), líneas 59-60 (Precedencias 1-2) y línea 107 (Sección 4 de la plantilla)."
-    },
-    {
-      "severity": "INFO",
-      "category": "DESCRIPTION_QUALITY",
-      "message": "La descripción cumple las mejores prácticas de disparo: redacción imperativa, centrada en intención del usuario, con contextos de activación explícitos, coherente con el cuerpo instruccional y dentro del límite de 1024 caracteres (~598 caracteres medidos).",
-      "evidence": "SKILL.md líneas 4-11 ('Evalúa de forma determinista...', 'Activa este skill cuando se solicite validar una compuerta de calidad previa a diseño...'), coherente con el cuerpo en líneas 24 (detención), 57-63 (PASS/HOLD/BLOCK) y 65 (salida dual). Límite verificado: 598 < 1024 (reference/skill_description.md líneas 24 y 47)."
-    },
-    {
-      "severity": "INFO",
-      "category": "DESCRIPTION_ALIGNMENT",
-      "message": "La descripción mezcla intención del usuario con detalles de implementación (formato de salida y mecanismo interno de precedencia), lo que resta foco a la intención según la referencia de optimización de descripciones; además no declara el no-alcance (no diseña casos de prueba), borde que solo aparece en el cuerpo.",
-      "evidence": "SKILL.md líneas 7-9 ('con reglas de precedencia fijas...', 'entrega salida dual en Markdown y JSON') frente a reference/skill_description.md línea 22 ('Focus on user intent, not implementation') y SKILL.md línea 21 ('Prohibido diseñar casos de prueba (TC-XXX)...')."
-    },
-    {
-      "severity": "INFO",
-      "category": "TESTABILITY",
-      "message": "Las instrucciones ofrecen gates verificables: pipeline de 5 pasos numerados, precedencias fijas con orden estricto, plantilla con cuatro secciones obligatorias y validación cruzada Markdown/JSON previa a la emisión; el recurso referenciado para el esquema existe, por lo que la referencia es resoluble.",
-      "evidence": "SKILL.md línea 32 ('Pipeline de Ejecución (5 Pasos Deterministas)'), líneas 57-63 (precedencias en orden estricto y agregación por peor caso), línea 67 (validación previa a la emisión: cuatro secciones y coincidencia de 'veredicto', 'regla_precedencia', 'habilita_diseno', 'accion_flujo'), líneas 79-108 (plantilla con secciones 1-4); recurso verificado: skills/qa-quality-gate/assets/quality-gate.schema.json."
+      "message": "Los terminos requisito clave, campo no critico e item no esencial no tienen regla. Por el mapeo de severidad, esa lectura puede cambiar el veredicto entre PASS y HOLD.",
+      "evidence": [
+        {
+          "path": "skills/qa-quality-gate/SKILL.md",
+          "quote": "Alta o Media abiertos ⇒ 2 (HOLD); solo Baja (acción Ninguna) ⇒ candidato a 3 (PASS)"
+        }
+      ]
     }
   ],
   "recommendations": [
-    "Añadir en la rúbrica del Paso 3 un caso 'Bloqueante' explícito para 'sin artefacto fuente utilizable' (p. ej. caso (d)) de modo que el BLOCK prescrito en el Paso 1 sea derivable de la misma rúbrica que usa el Paso 4.",
-    "Definir criterios objetivos y reproducibles para 'requisito clave', 'campo no crítico', 'ítem no esencial' e 'impacto acotado' (p. ej. lista fija de campos críticos del diseño o regla por defecto), para que la clasificación Alta/Media/Baja no dependa del juicio del evaluador.",
-    "Alinear el lenguaje del control 1 con la rúbrica: precisar si una 'ambigüedad bloqueante' parcial equivale a severidad 'Bloqueante' o 'Alta' y reflejarlo en la condición de la Precedencia 1.",
-    "Reemplazar 'ante la duda, asigna el nivel inferior' por una regla de desempate verificable con condiciones objetivas (p. ej. identificar explícitamente las parejas de niveles aplicables y la precedente entre ellas).",
-    "Incluir en la rúbrica un nivel de severidad explícito para 'bloqueo técnico/funcional abierto CON responsable' y declarar su efecto sobre la Precedencia 3 ('no hay bloqueos abiertos').",
-    "Especificar el comportamiento de contingencia cuando los artefactos fuente no usen los identificadores GAP-XX/AMB-XX/RIE-XX/RES-XX ni los nombres de archivo esperados (p. ej. registrar 'No declarado' y clasificar el control de trazabilidad como Alta o Media).",
-    "Definir el rol 'Planner' dentro de la skill y acotar o eliminar la referencia a 'UI' en la Regla de Oro si no aplica a esta etapa, para que el control 5 sea aplicable sin conocimiento externo.",
-    "Consolidar las repeticiones de la regla de detención/espera (líneas 24, 75, 107 y Paso 4) en una única fuente canónica referenciada desde las demás secciones, y evitar duplicar la Regla de Oro textualmente en el control 5.",
-    "Añadir a la descripción una frase de no-alcance (p. ej. 'no diseña casos de prueba ni matrices RTM') para delimitar el borde con qa-diseno y reducir falsos positivos de activación, sin ampliar el alcance previsto del skill."
+    "Incluir la ausencia total de artefactos como caso Bloqueante de la rubrica.",
+    "Definir que campo es critico antes de mapear Alta o Media a HOLD."
   ],
   "resource_consumption": {
-    "input_tokens": 10200,
-    "output_tokens": 2100,
-    "total_tokens": 12300,
-    "execution_time_seconds": 180
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "execution_time_seconds": 0
   },
-  "assessment_artifact": "framework-assessment/qa-quality-gate-assessment/instruction-review.json",
-  "instruction_review": {
-    "score_breakdown": {
-      "instruction_clarity": 78,
-      "instruction_completeness": 80,
-      "description_quality": 86
-    }
-  }
+  "assessment_artifact": "framework-assessment/qa-quality-gate-assessment/instruction-review.json"
 }

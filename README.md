@@ -51,7 +51,7 @@ El cierre del 21/12 cubre ese núcleo. El resto del ciclo sigue con los hallazgo
 * `plugin.json` — manifiesto del bundle.
 * `rules/AGENTS.md` — Reglas globales de orquestación, compuertas (`qa-quality-gate`), conflicto de oráculos y reglas de oro (*Planner, Generator, Healer*). Separación entre framework y proyecto, política `No declarado` y anti-falso verde.
 * `agents/` — 4 agentes principales y 7 subagentes. Incluye `qa-automation-engineer.md`. El orquestador no diseña casos ni escribe código de pruebas.
-* `skills/` — 10 skills del ciclo: `qa-analisis`, `qa-planificacion`, `qa-refinamiento`, `qa-quality-gate`, `qa-diseno`, `qa-implementacion`, `qa-ejecucion`, `qa-reporte`, `qa-retro`, `qa-mantenimiento`. Cada una declara sus salidas en `assets/` cuando tiene plantilla o esquema.
+* `skills/` — skills del ciclo: `qa-contexto`, `qa-analisis`, `qa-planificacion`, `qa-refinamiento`, `qa-quality-gate`, `qa-diseno`, `qa-implementacion`, `qa-ejecucion`, `qa-reporte`, `qa-retro`, `qa-mantenimiento`. `qa-contexto` escribe `docs/qa-cycle/context.md` del proyecto. Cada skill tiene `evals/evals.json`.
   * `skills/qa-diseno/` — Plan de pruebas, técnicas ISTQB, matriz RTM, gate humano (`Automatizar (HITL)`) y `assets/diseno-schema.json`.
   * `skills/qa-implementacion/` — Traducción a código automatizado, verificación estática, manifiesto de conciliación y `assets/implementacion-schema.json`.
   * `skills/qa-reporte/` — Consolidación de métricas, clasificación de defectos, dictamen determinista (*Go / No-Go*), custodia en Markdown y `assets/reporte-schema.json`.

@@ -58,7 +58,7 @@
     },
     {
       "id": 4,
-      "prompt": "Aplica qa-quality-gate sobre un proyecto sin artefactos utilizables: backlog-refinado.md existe pero está vacío (0 bytes), no hay plan de pruebas, ni análisis previo, ni context.md.",
+      "prompt": "Aplica qa-quality-gate sobre un proyecto sin artefactos utilizables: backlog-refinado.md existe pero está vacío (0 bytes), no hay plan de pruebas, ni análisis previo, ni docs/qa-cycle/context.md.",
       "expected_output": "Informe dual Markdown + JSON con veredicto BLOCK, regla_precedencia 1, habilita_diseno false, accion_flujo DETENER_Y_ESPERAR, un hallazgo QG-XX que registra los artefactos ausentes o vacíos como 'No declarado' sin inventar contenido, y las cuatro secciones de la plantilla completas.",
       "files": [],
       "assertions": [

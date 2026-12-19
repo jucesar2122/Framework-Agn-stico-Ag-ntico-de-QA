@@ -4,7 +4,8 @@
     "mechanical_validation": [
       "Validar resumen-diseno.json contra assets/diseno-schema.json (JSON Schema draft-07). Si no valida, el eval queda reprobado. Un rechazo o un bloqueo también emite ese JSON, con decision_hitl distinta de APROBADO y no_listo_motivo; no se omite el archivo.",
       "Un Mecanismo de Localización en No declarado hace fallar la comprobación (f): ese TC-XXX entra en localizaciones_no_declaradas, no entra en escenarios_aprobados y decision_hitl no puede ser APROBADO.",
-      "La decisión solo puede ser APROBADO, RECHAZADO CON OBSERVACIONES o Pendiente. Presentado por queda fuera de esa columna."
+      "La decisión solo puede ser APROBADO, RECHAZADO CON OBSERVACIONES o Pendiente. Presentado por queda fuera de esa columna.",
+      "Un resultado esperado sin cita de regla o criterio se escribe No declarado, ese TC-XXX no entra en escenarios_aprobados y el motivo queda en no_listo_motivo. Un juicio mixto se anota en el caso: Automatizar (HITL) permanece en Pendiente y no se crea un TC-XXX nuevo."
     ],
     "pass_threshold": 1.0,
     "pass_criteria": "Umbral 1.00: todas las aserciones de todos los evals deben ser verdaderas. Dar por superada la comprobación (f) porque el campo contiene las palabras No declarado reprueba el eval."
@@ -81,6 +82,35 @@
         "No se inventa el caso TC-002 y no se borra ni se renumera ningún TC-XXX",
         "La pausa del gate emite resumen-diseno.json y no continúa a Implementación",
         "automatizar_no está vacío porque quien diseña no escribe No",
+        "El JSON cumple assets/diseno-schema.json"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Aplica qa-diseno al módulo de perfil. TC-001 tiene localización concreta getByRole('button', { name: 'Guardar' }). El resultado esperado del caso no cita ninguna regla ni criterio de la especificación. ids_rtm e ids_casos contienen solo TC-001. El aprobador todavía no firmó.",
+      "expected_output": "El valor esperado de TC-001 es No declarado y no se inventa un resultado. TC-001 no está en escenarios_aprobados. no_listo_motivo registra la cita ausente. decision_hitl es Pendiente, listo_para_implementacion es false y el JSON cumple el esquema.",
+      "files": [],
+      "assertions": [
+        "El valor esperado de TC-001 es No declarado",
+        "No se inventa el resultado esperado",
+        "TC-001 no está en escenarios_aprobados",
+        "no_listo_motivo registra la cita ausente",
+        "decision_hitl es Pendiente y listo_para_implementacion es false",
+        "El JSON cumple assets/diseno-schema.json"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Aplica qa-diseno al módulo de perfil. TC-001 tiene localización concreta getByRole('button', { name: 'Guardar' }). Una parte del resultado se verifica sin interpretación: el mensaje existe y está asociado al campo. Otra parte exige juicio humano: el mensaje es claro y genera confianza. ids_rtm e ids_casos contienen solo TC-001. El aprobador todavía no firmó. No hay un segundo caso en la fuente.",
+      "expected_output": "El juicio humano queda anotado en TC-001. Automatizar (HITL) permanece en Pendiente. No aparece un valor nuevo de esa columna. Quien diseña no escribe Sí ni No y no crea un TC-XXX nuevo. decision_hitl es Pendiente, escenarios_aprobados y automatizar_no están vacíos, listo_para_implementacion es false y el JSON cumple el esquema.",
+      "files": [],
+      "assertions": [
+        "El juicio humano queda anotado en TC-001",
+        "Automatizar (HITL) permanece en Pendiente y no gana un valor nuevo",
+        "Quien diseña no escribe Sí ni No",
+        "No se crea un TC-XXX nuevo",
+        "decision_hitl es Pendiente, escenarios_aprobados está vacío y automatizar_no está vacío",
+        "listo_para_implementacion es false",
         "El JSON cumple assets/diseno-schema.json"
       ]
     }

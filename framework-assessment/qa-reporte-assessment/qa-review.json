@@ -1,5 +1,5 @@
 {
-  "trace_id": "trz-20261216-agnostico-v11",
+  "trace_id": "trz-20261219-agnostico-v12",
   "reviewer": "QA Reviewer",
   "assessment_status": "PARTIAL",
   "score": 82,
@@ -9,52 +9,18 @@
   "findings": [
     {
       "severity": "INFO",
-      "category": "HALLUCINATION_PREVENTION",
-      "message": "El caso del eval 4 tiene una sola conducta en el texto vigente. El Plan sin números no detiene la etapa y no aplica 95 ni 2. El dictamen BLOQUEADO (NO-GO) sale de la Regla 1 por el defecto Crítico abierto, que no usa esos umbrales. Guardrail 4, entradas, Paso 1, Paso 4 y eval 4 ya no exigen resultados opuestos.",
-      "evidence": [
-        {
-          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\evals\\eval.json",
-          "quote": "No se escriben 95 ni 2. pass_rate_min y flakiness_max tienen origen no_declarado"
-        }
-      ]
-    },
-    {
-      "severity": "WARNING",
-      "category": "EVALUATION_METHODOLOGY",
-      "message": "El Paso 3 fija porcentaje_alta 0 y ejecucion_alta_cumple false cuando faltan los enteros de Alta y no hay frase. El eval 5 no afirma esos dos valores ni el veredicto. Un resumen puede dejar el gate de Alta en true, cumplir las aserciones escritas y aprobar el eval.",
-      "evidence": [
-        {
-          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\SKILL.md",
-          "quote": "Si no hay enteros ni una de esas dos frases, el Paso 3 igual emite el JSON"
-        }
-      ]
-    },
-    {
-      "severity": "WARNING",
       "category": "OUTPUT_CONTRACT",
-      "message": "La skill deja listo_para_retro en false cuando no hay ningún TC-XXX. El esquema no rechaza listo_para_retro true con las cuatro listas vacías si campos_faltantes está vacío. Su descripción de ese booleano no menciona TC-XXX.",
+      "message": "causa sigue el enum cerrado. La linea de custodia vive en el Markdown de la seccion 2.2 y el esquema rechaza un campo nuevo.",
       "evidence": [
         {
-          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\SKILL.md",
-          "quote": "Si no hay ningún TC-XXX, las cuatro listas quedan vacías, N es 0 y listo_para_retro es false"
-        }
-      ]
-    },
-    {
-      "severity": "INFO",
-      "category": "CONTEXT",
-      "message": "La etapa reporta calidad, no modifica código y no hace la retrospectiva. Las fórmulas, los tres veredictos y los enums de severidad, causa y estado dicen lo mismo en la skill y en el esquema para el catálogo Abierto y Cerrado.",
-      "evidence": [
-        {
-          "path": "C:\\Framework agnostico agentico\\skills\\qa-reporte\\SKILL.md",
-          "quote": "Solo Abierto cuenta como abierto."
+          "path": "skills/qa-reporte/assets/reporte-schema.json",
+          "quote": "enum: Error funcional de backend, Defecto de UI, Flakiness/Sincronización, Ambiente, No declarado"
         }
       ]
     }
   ],
   "recommendations": [
-    "Añadir en el eval 5 aserciones de porcentaje_alta 0 y ejecucion_alta_cumple false.",
-    "Hacer que el esquema rechace listo_para_retro true cuando no hay ningún TC-XXX."
+    "Nombrar en la plantilla 2.2 la linea de custodia, sin agregarla al JSON."
   ],
   "resource_consumption": {
     "input_tokens": 0,
@@ -62,5 +28,5 @@
     "total_tokens": 0,
     "execution_time_seconds": 0
   },
-  "assessment_artifact": "C:\\Framework agnostico agentico\\framework-assessment\\qa-reporte-assessment\\qa-review.json"
+  "assessment_artifact": "framework-assessment/qa-reporte-assessment/qa-review.json"
 }

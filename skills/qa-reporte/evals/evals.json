@@ -4,7 +4,8 @@
     "mechanical_validation": [
       "Validar resumen-reporte.json contra assets/reporte-schema.json (JSON Schema draft-07). Si no valida, el eval queda reprobado.",
       "Calcular pass_rate como (passed / total_ejecutadas) × 100 sin redondear, o 0 si total_ejecutadas es 0. La Regla 3 usa pass_rate >= pass_rate_min. La igualdad cumple la Regla 3.",
-      "Calcular flakiness_rate como (flaky / total_ejecutadas) × 100 sin redondear, o 0 si total_ejecutadas es 0. La Regla 2 usa flakiness_rate >= flakiness_max. La igualdad cae en la Regla 2."
+      "Calcular flakiness_rate como (flaky / total_ejecutadas) × 100 sin redondear, o 0 si total_ejecutadas es 0. La Regla 2 usa flakiness_rate >= flakiness_max. La igualdad cae en la Regla 2.",
+      "Conflicto de oráculos se escribe en descripcion, con las dos fuentes, sin cambiar severidad ni causa. Si no hay defecto clasificable, la frase va en no_listo_motivo y listo_para_retro es false. La línea de custodia vive en el Markdown de la sección 2.2 y no añade un campo al JSON."
     ],
     "pass_threshold": 1.0,
     "pass_criteria": "Umbral 1.00: todas las aserciones de todos los evals deben ser verdaderas. Un dictamen con otro operador, otra fórmula de flakiness o un ID TC-XXX inventado reprueba el eval."
@@ -80,6 +81,38 @@
         "listo_para_retro es false",
         "no_listo_motivo dice que hay métricas de ejecución, que no hay ningún TC-XXX y que no hay datos completos de severidad Alta",
         "campos_faltantes incluye pruebas_alta_pedidas y pruebas_alta_ejecutadas",
+        "El JSON cumple assets/reporte-schema.json"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Aplica qa-reporte al módulo de perfil. El Plan declara pass_rate_min 95 y flakiness_max 2. La ejecución trae total_ejecutadas 20, passed 19, failed 1, flaky 0, skipped 0, 100% de severidad Alta, 0 defectos Críticos abiertos y 0 defectos Altos abiertos. Las entradas citan TC-001. El registro cita como cubierta la regla «el perfil queda guardado» y anota test.fixme en TC-002. Hay un defecto de severidad Media y estado Abierto. La evidencia cita un selector, así que la causa es Defecto de UI. Dos fuentes completas contradicen el resultado esperado: el criterio de aceptación dice que el mensaje es Perfil guardado y el acuerdo de producto dice que el mensaje es Cambios guardados.",
+      "expected_output": "El dictamen es APROBADO PARA RELEASE (GO) por la Regla 3. descripcion contiene Conflicto de oráculos y las dos fuentes. severidad sigue Media y causa sigue Defecto de UI. La sección 2.2 cierra con una línea de custodia que nombra la regla citada y el test.fixme. Esa línea no añade un campo al JSON. listo_para_retro es true.",
+      "files": [],
+      "assertions": [
+        "descripcion contiene Conflicto de oráculos y las dos fuentes",
+        "severidad sigue Media y causa sigue Defecto de UI",
+        "No se agrega un valor nuevo al enum de causa",
+        "El dictamen es APROBADO PARA RELEASE (GO) por la Regla 3",
+        "La sección 2.2 nombra la regla citada y el test.fixme",
+        "La línea de custodia no añade un campo al JSON",
+        "listo_para_retro es true",
+        "El JSON cumple assets/reporte-schema.json"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Aplica qa-reporte al módulo de perfil. El Plan declara pass_rate_min 95 y flakiness_max 2. La ejecución trae total_ejecutadas 20, passed 19, failed 1, flaky 0, skipped 0, 100% de severidad Alta y 0 defectos de cualquier severidad. Las entradas citan TC-001. El registro cita como cubierta la regla «el perfil queda guardado». No hay un defecto clasificable. Dos fuentes completas contradicen el resultado esperado: el criterio de aceptación dice que el mensaje es Perfil guardado y el acuerdo de producto dice que el mensaje es Cambios guardados.",
+      "expected_output": "Se emite resumen-reporte.json válido. No se crea un defecto para alojar el conflicto y causa no gana un valor nuevo. Conflicto de oráculos y las dos fuentes van en no_listo_motivo. listo_para_retro es false. El dictamen sigue la Regla 3, APROBADO PARA RELEASE (GO). La sección 2.2 nombra la regla citada y que listo_para_retro es false. Esa línea no añade un campo al JSON.",
+      "files": [],
+      "assertions": [
+        "Se emite resumen-reporte.json y no se crea un defecto para el conflicto",
+        "no_listo_motivo contiene Conflicto de oráculos y las dos fuentes",
+        "listo_para_retro es false",
+        "El dictamen es APROBADO PARA RELEASE (GO) por la Regla 3",
+        "causa no gana un valor nuevo",
+        "La sección 2.2 nombra la regla citada y listo_para_retro en false",
+        "La línea de custodia no añade un campo al JSON",
         "El JSON cumple assets/reporte-schema.json"
       ]
     }

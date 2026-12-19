@@ -1,15 +1,15 @@
 {
-  "trace_id": "trz-20261216-agnostico-v11",
+  "trace_id": "trz-20261219-agnostico-v12",
   "skill": "qa-reporte",
   "framework": "skill-quality-assurance-framework",
   "aggregation_metadata": {
-    "aggregation_timestamp": "2026-12-16T21:54:12Z",
+    "aggregation_timestamp": "2026-12-19T01:14:24Z",
     "aggregated_by": "assessment-summarizer",
     "aggregation_status": "COMPLETED"
   },
   "design_quality": 79,
-  "execution_quality": 94,
-  "overall_quality": 86,
+  "execution_quality": 96,
+  "overall_quality": 88,
   "overall_risk": "MEDIUM",
   "final_recommendation": "APPROVED",
   "reviewers": {
@@ -30,15 +30,15 @@
     },
     "execution": {
       "status": "PASS",
-      "score": 94,
+      "score": 96,
       "risk_level": "LOW"
     }
   },
   "execution_pass_rate": 1.0,
   "workflow_health": "PASS",
   "notes": [
-    "Eval 4 regenerado: sin valor 95 ni 2, origen no_declarado, registro No declarado.",
-    "33/33 comprobaciones PASS. El fallo pendiente del eval 4 no se sostiene.",
-    "No hubo corrida without_skill."
+    "Cierre v11 archivado en 20261219T011214Z.",
+    "Sin corrida without_skill. Tokens no instrumentados.",
+    "Calidad de salida usada en la nota de ejecucion: 100."
   ]
 }

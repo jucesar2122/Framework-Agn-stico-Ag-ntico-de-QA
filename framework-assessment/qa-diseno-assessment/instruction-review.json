@@ -1,5 +1,5 @@
 {
-  "trace_id": "trz-20261216-agnostico-v11",
+  "trace_id": "trz-20261219-agnostico-v12",
   "reviewer": "Instruction Reviewer",
   "assessment_status": "PARTIAL",
   "score": 84,
@@ -9,52 +9,30 @@
   "findings": [
     {
       "severity": "INFO",
-      "category": "INSTRUCTION_CONSISTENCY",
-      "message": "Una corrección copia a la sección que lo omitió un TC-XXX que ya está en la fuente: no lo inventa, no lo borra y no lo renumera. Si tras la corrección 2 las listas siguen distintas, se emite resumen-diseno.json con decision_hitl Pendiente, listas sin unificar y listo_para_implementacion false. El eval 5 llega a ese estado: ids_rtm trae TC-001 y TC-002, ids_casos solo TC-001, y el JSON valida.",
+      "category": "ORACLE_RULE",
+      "message": "El origen trazable y el juicio mixto ya son predicados: sin cita el valor es No declarado y el TC no entra en escenarios_aprobados; el juicio mixto no crea un valor nuevo de Automatizar (HITL) ni un TC nuevo.",
       "evidence": [
         {
-          "path": "C:\\Framework agnostico agentico\\skills\\qa-diseno\\SKILL.md",
-          "quote": "Si tras la corrección 2 ids_rtm e ids_casos siguen distintas, se detiene la reconciliación"
-        }
-      ]
-    },
-    {
-      "severity": "INFO",
-      "category": "INSTRUCTION_CONSISTENCY",
-      "message": "La columna Automatizar (HITL) pasa a Sí solo con APROBADO y las condiciones del paso 4, y a No solo si la decisión es RECHAZADO CON OBSERVACIONES, el humano nombró ese TC-XXX y el motivo es el de ese humano. Quien diseña no escribe No.",
-      "evidence": [
-        {
-          "path": "C:\\Framework agnostico agentico\\skills\\qa-diseno\\SKILL.md",
-          "quote": "La columna pasa a No solo cuando, a la vez, decision_hitl es RECHAZADO CON OBSERVACIONES"
+          "path": "skills/qa-diseno/SKILL.md",
+          "quote": "Si esa cita no está, el valor se escribe No declarado, el TC-XXX no entra en escenarios_aprobados"
         }
       ]
     },
     {
       "severity": "WARNING",
-      "category": "AMBIGUITY",
-      "message": "no_listo_motivo del bloqueo por listas distintas no tiene una sola redacción. El paso 4 nombra el TC-XXX, en singular. El paso 9 nombra los TC-XXX, en plural. Las reglas de determinismo vuelven al singular y hablan del TC-XXX faltante. Con identificadores de más en las dos secciones no queda fijado si el motivo incluye toda la diferencia simétrica o un solo identificador.",
+      "category": "TEMPLATE_SLOT",
+      "message": "La fila de ejemplo del Sign-Off puede dejar Pendiente junto a un marcador de fecha. La skill ordena omitir fecha_decision cuando la decision es Pendiente.",
       "evidence": [
         {
-          "path": "C:\\Framework agnostico agentico\\skills\\qa-diseno\\SKILL.md",
-          "quote": "no_listo_motivo nombra los TC-XXX que están en una lista y no en la otra"
-        }
-      ]
-    },
-    {
-      "severity": "WARNING",
-      "category": "INTERNAL_CONTRADICTION",
-      "message": "La fila de ejemplo del Sign-Off deja la decisión Pendiente junto al marcador [AAAA-MM-DD]. La skill ordena omitir fecha_decision cuando la decisión es Pendiente y prohíbe No declarado en un campo de fecha. Completar esa fila con la fecha del entorno produce un gate pendiente que parece fechado.",
-      "evidence": [
-        {
-          "path": "C:\\Framework agnostico agentico\\skills\\qa-diseno\\assets\\diseno-template.md",
-          "quote": "| **QA Lead / Product Owner** | [Nombre] | `Pendiente` | [AAAA-MM-DD] |"
+          "path": "skills/qa-diseno/SKILL.md",
+          "quote": "fecha_decision solo existe si el usuario dio la fecha de una decisión APROBADO o RECHAZADO CON OBSERVACIONES"
         }
       ]
     }
   ],
   "recommendations": [
-    "Dejar una sola formulación de no_listo_motivo y exigir que nombre todos los TC-XXX de la diferencia simétrica.",
-    "En la fila de ejemplo del Sign-Off, dejar la fecha vacía cuando la decisión es Pendiente."
+    "Dejar una sola formulacion de no_listo_motivo para la diferencia de listas.",
+    "En el ejemplo del Sign-Off, dejar la fecha vacia cuando la decision es Pendiente."
   ],
   "resource_consumption": {
     "input_tokens": 0,
@@ -62,5 +40,5 @@
     "total_tokens": 0,
     "execution_time_seconds": 0
   },
-  "assessment_artifact": "C:\\Framework agnostico agentico\\framework-assessment\\qa-diseno-assessment\\instruction-review.json"
+  "assessment_artifact": "framework-assessment/qa-diseno-assessment/instruction-review.json"
 }

@@ -47,6 +47,7 @@ Este skill es **completamente agnóstico a la tecnología y al dominio**: garant
 1. **Bitácora de Mantenimiento y Refactorización (`mantenimiento-refactorizacion.md`):** Registro detallado de selectores actualizados, tests podados, refactorizaciones y métricas de optimización.
 2. **Código Refactorizado y Estabilizado:** Archivos de prueba y componentes actualizados en el repositorio.
 3. **Resumen Estructurado en JSON (`resumen-mantenimiento.json`):** Contrato de datos validado contra `assets/mantenimiento-schema.json`.
+4. **Directorio:** en el ciclo, la bitácora y el JSON se escriben en `docs/qa-cycle/` del proyecto. La entrada de retro se lee desde `docs/qa-cycle/retrospectiva-calidad.md` y `docs/qa-cycle/resumen-retro.json`.
 
 ---
 

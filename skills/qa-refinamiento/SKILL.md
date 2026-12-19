@@ -18,7 +18,7 @@ Tu propósito en esta etapa es transformar el análisis estático preliminar `in
 
 > [!IMPORTANT]
 > **REGLA ESTRICTA DE NO-IMPLEMENTACIÓN:**  
-> En esta etapa de Refinamiento queda terminantemente prohibido generar código fuente, frameworks de automatización, selectores de DOM, scripts o ejecución de pruebas. Tu salida debe ser única y exclusivamente el artefacto de especificación en Markdown (`backlog-refinado.md`).
+> En esta etapa de Refinamiento queda terminantemente prohibido generar código fuente, frameworks de automatización, selectores de DOM, scripts o ejecución de pruebas. Tu salida debe ser única y exclusivamente el artefacto de especificación en Markdown (`backlog-refinado.md`). En el ciclo, ese archivo se escribe en `docs/qa-cycle/` del proyecto. Si existe `docs/qa-cycle/plan-pruebas.md`, se lee como alcance; si no existe, el refinamiento sigue con `informe-analisis.md`.
 
 ---
 
@@ -34,8 +34,9 @@ Tu propósito en esta etapa es transformar el análisis estático preliminar `in
    - Extrae los objetivos de negocio, alcance, lista de gaps (`GAP-XX`), riesgos (`RIE-XX`) y preguntas bloqueantes registradas.
 
 2. **Resolución y Mitigación de Gaps y Preguntas:**
-   - Para cada `GAP-XX` y ambigüedad detectada en el análisis, define la regla de negocio explícita acordada o el supuesto operativo validado.
-   - Determina el impacto en el comportamiento esperado del sistema.
+   - Para cada `GAP-XX` y ambigüedad detectada en el análisis, copia la regla de negocio solo si `informe-analisis.md` o el documento funcional ya la declaran.
+   - Si esa regla no está escrita, la columna de resolución dice `No declarado`. No se inventa un supuesto operativo.
+   - Determina el impacto en el comportamiento esperado del sistema. Un `No declarado` deja la historia fuera de `Ready` y el backlog en `Pendiente de Aclaraciones`.
 
 3. **Estructuración de Historias de Usuario (Estándar INVEST):**
    - Desglosa las capacidades funcionales en historias de usuario independientes, negociables, valiosas, estimables, pequeñas y testeables (*INVEST*).

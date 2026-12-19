@@ -2,14 +2,14 @@
   "report_metadata": {
     "framework": "skill-quality-assurance-framework",
     "skill_name": "qa-reporte",
-    "report_timestamp": "2026-12-16T21:54:12Z",
-    "assessment_run_id": "trz-20261216-agnostico-v11",
+    "report_timestamp": "2026-12-19T01:14:24Z",
+    "assessment_run_id": "trz-20261219-agnostico-v12",
     "workflow_health": "PASS"
   },
   "assessment_summary": {
     "design_score": 79,
-    "execution_score": 94,
-    "overall_score": 86,
+    "execution_score": 96,
+    "overall_score": 88,
     "risk_level": "MEDIUM",
     "recommendation": "APPROVED"
   },
@@ -25,24 +25,15 @@
     "repair_attempts": 0
   },
   "key_findings": [
-    "Intent Reviewer: No queda fijado qué elemento de la ejecución se convierte en un DEF-NN. El Paso 2 normaliza cada defecto y clasifica los fallos, y la entrada 3 es un catálogo opcional. No se dice si cada fallo genera un defecto ni cómo se fusiona el catálo",
-    "Intent Reviewer: La description promete análisis de cobertura y clasificación por severidad/tipo. En el cuerpo no hay métrica de cobertura. La clasificación operativa es severidad y causa. El dictamen tiene tres valores, entre ellos APROBADO CON OBSERVACION",
-    "Intent Reviewer: El Paso 1 exige Total = Passed + Failed + Flaky + Skipped. Las fórmulas usan total_ejecutadas, passed y flaky. El texto no iguala Total con total_ejecutadas ni dice si Skipped entra en el denominador.",
-    "Intent Reviewer: La entrada de ejecución es el glob EXEC-*.md o resumen-ejecucion.json, sin regla de agregación si hay varios EXEC y sin precedencia si el Markdown y el JSON traen cifras distintas. Los criterios del Plan se atribuyen a qa-planificacion sin ",
-    "Intent Reviewer: TC-XXX no tiene patrón de reconocimiento. DEF-NN sí lo tiene (^DEF-\\d{2}$). Con la forma en X no se puede decidir de manera unívoca qué tokens cuentan como caso pedido.",
-    "Intent Reviewer: Si faltan los enteros de severidad Alta y el texto dice que se ejecutó o no el 100 %, el Paso 3 escribe 1 y 1, o 1 y 0. Esas frases no son literales. Se fabrican conteos que no estaban en el registro.",
-    "Instruction Reviewer: La causa usa el primer criterio de la lista. Las cuatro reglas de impacto no tienen ese orden. Pérdida de datos en un flujo secundario cumple a la vez Bloqueante / Crítico y Mayor / Alto. Si el flujo secundario tiene workaround, ninguna reg",
-    "Instruction Reviewer: Las reglas de oro y el Paso 6 exigen al menos un TC-XXX para listo_para_retro true. La description del esquema no lo exige: pide dictamen de una regla, scorecard, estado, N = M + X, X = 0, huérfanos = 0 y campos_faltantes vacío. Con listas "
+    "intent: El dictamen sale de una sola regla, en orden. El piso 90 de la Regla 1 no usa pass_rate_min. Un umbral No declarado no se rellena con 95 ni con 2.",
+    "instruction: Perdida de datos en un flujo secundario puede leerse a la vez como Bloqueante / Critico y como Mayor / Alto. La causa si tiene un primer criterio; la severidad no.",
+    "qa: causa sigue el enum cerrado. La linea de custodia vive en el Markdown de la seccion 2.2 y el esquema rechaza un campo nuevo.",
+    "Los 7 evals y las 49 aserciones quedaron en PASS. Cada JSON emitido valido contra su esquema. El eval que debe detenerse no emite el resumen."
   ],
   "recommended_actions": [
-    "Fijar la unidad de DEF-NN: un defecto por fallo, solo los IDs del catálogo, o una regla de fusión explícita.",
-    "Igualar por escrito Total y total_ejecutadas, y declarar si Skipped entra en el denominador.",
-    "Ordenar las cuatro reglas de impacto como primer criterio, de mayor a menor, y fijar una sola severidad cuando el flujo secundario tiene workaround.",
-    "Hacer que el esquema rechace listo_para_retro true cuando no hay ningún TC-XXX.",
-    "Añadir en el eval 5 aserciones de porcentaje_alta 0 y ejecucion_alta_cumple false.",
-    "Hacer que el esquema rechace listo_para_retro true cuando no hay ningún TC-XXX.",
-    "Conservar el eval 4 sin valor en los umbrales no declarados.",
-    "No imputar un delta contra without_skill: esa corrida no existe."
+    "Mantener la Regla 1 independiente de los umbrales del Plan.",
+    "Ordenar las cuatro reglas de severidad para que un mismo impacto no caiga en dos filas.",
+    "Nombrar en la plantilla 2.2 la linea de custodia, sin agregarla al JSON."
   ],
   "resource_consumption": {
     "input_tokens": 0,
