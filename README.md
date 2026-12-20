@@ -88,3 +88,17 @@ Si falta `cycle.config.yaml` o un campo obligatorio, el orquestador se detiene y
 Las siguientes prácticas se mantienen fuera del alcance congelado del 21/12 para no introducir ruido en los esquemas actuales:
 * Mutación controlada de un bug de regla de negocio en rama descartable para validar sensibilidad de la suite.
 * Extensión de reglas de conflicto de oráculos hacia etapas previas (`qa-analisis`) y auditorías de agentes autónomos.
+---
+
+## 7. Auditoría Empírica Multiplataforma (ParaBank — 20/12/2026)
+
+Validación ejecutada en proyectos aislados fuera de este repositorio para demostrar el comportamiento real del framework (`retries: 0`, cero `sleep()`, cero `force: true` y umbrales faltantes mantenidos en `"No declarado"`).
+
+| Entorno | Navegador / Dispositivo | Resultado | Pass Rate / Dictamen | Duración | Hallazgos principales |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **Web (Desktop)** | Chromium | 17 passed, 3 failed, 0 skipped | **85.0% — BLOQUEADO (NO-GO)** | 1.3m | Gates frenaron en `HOLD` y `BLOCK` (`QG-04`) antes de implementar. Oráculo intacto: `TC-013` evidenció defecto real de ParaBank (`$0.00` con `Transfer Complete!`); `TC-009` mostró `#transactionTable` oculta con `No transactions found`; `TC-014` frenó en registro (`Last name is required`). |
+| **Mobile Web Android** | Chromium (`Pixel 7`) | 18 passed, 7 failed, 0 skipped, 0 flaky | **72.0% — BLOQUEADO (NO-GO)** | 2.0m | ParaBank sin `<meta name="viewport">` (`clientWidth: 980`). `TC-009` pasó. Defectos reales confirmados: `TC-014` (`Transfer Funds` aceptó `$0.00`), `TC-023` (`Bill Pay` aceptó `$0.00`), `TC-025` (`Bill Pay` aceptó `$-1.00`). `TC-022` midió `viewportSize().height: 839` vs `915`. `TC-007` y `TC-015` frenaron en registro (`First name is required`). |
+| **Mobile Web iOS** | WebKit (`375 × 812`, `isMobile: true`, `hasTouch: true`) | 16 passed, 9 failed, 0 skipped, 0 flaky | **64.0% — BLOQUEADO (NO-GO)** | 1.9m (121s) | ParaBank sin `<meta name="viewport">` (`clientWidth: 980`). `TC-009` pasó. Defecto real confirmado: `TC-015` (`Transfer Funds` aceptó `-$1.00` con `Transfer Complete!`). `TC-012`/`TC-013` devolvieron `Error! / An internal error has occurred and has been logged.`. `TC-014` frenó en registro (`First name is required`). `TC-017`, `TC-018` y `TC-023`–`TC-025` fallaron por `strict mode` en selector (`payee.name` / `Bill Payment Complete`). |
+
+* **Gobernanza:** Los *quality gates* detuvieron el flujo en `HOLD`, `BLOCK` y `BLOQUEADO (NO-GO)` cuando faltaban definiciones o la tasa quedó por debajo del piso, sin inventar umbrales ni alterar oráculos.
+* **Artefactos locales (fuera de este repo):** `Revision Framework Web`, `Revision Framework Movil` y `Revision Framework ios`.
