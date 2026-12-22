@@ -1,6 +1,7 @@
 # Framework Agnóstico Agéntico de QA
 
-> **Estado:** Congelado y validado para evaluación (**21/12/2026**)  
+> **Estado:** En preparación para la evaluación del proyecto final (**11/01/2027**)  
+> **Versión congelada anterior:** tag `v1.0-eval-2026-12-21`  
 > **Enfoque:** Agnóstico al stack y al dominio (configurado por proyecto vía `.agent/cycle.config.yaml`)
 
 Paquete de agentes y skills para correr un ciclo de QA sobre un proyecto cualquiera. El dominio, la URL y el stack viven en el proyecto que lo usa. Este repositorio no trae casos de un producto concreto.
@@ -18,10 +19,13 @@ Está diseñado bajo estándares **ISTQB / IEEE 829 / ISO 29119**, con trazabili
   * Cada valor esperado y aserción exige origen trazable a la especificación.
   * **Conflicto de oráculos:** Si dos fuentes válidas se contradicen, el flujo se detiene/pausa sin elegir una por inferencia.
   * **Reglas de *Healer*:** Un *exit code 0* con pruebas silenciadas (`test.skip`, `test.fixme`, `test.fail`) nunca cierra la etapa como verde. Todo parche distingue entre cambio de *localizador/sincronización* y cambio de *regla de negocio*, y se contrasta contra los casos vecinos.
+* **Contrato de API y seguridad, a pedido del proyecto:** los bloques `api` y `security` de `.agent/cycle.config.yaml` activan la validación contra OpenAPI/Swagger y los controles básicos de seguridad. Por defecto valen `"No declarado"`. El contrato vive en el proyecto y el framework no incluye ninguno.
 
 ---
 
 ## 2. Estado de Evaluación del Núcleo (SQAF)
+
+> Estos puntajes corresponden a la versión del tag `v1.0-eval-2026-12-21`. `qa-diseno` y `qa-implementacion` cambiaron después para admitir los bloques `api` y `security`; su puntaje actual queda `No declarado` hasta una nueva evaluación.
 
 Todos los riesgos **`HIGH`** fueron eliminados. Las tres *skills* del núcleo validan contra sus esquemas JSON (Draft-07) y sus resúmenes `assessment-summarizer.json` están en `OK`.
 
@@ -42,7 +46,7 @@ Todos los riesgos **`HIGH`** fueron eliminados. Las tres *skills* del núcleo va
 *Nota sobre `eval 4` de `qa-reporte`:* Regenerado bajo el contrato vigente (8/8 PASS, 0 errores de esquema), con `pass_rate_min` y `flakiness_max` en `origen: "no_declarado"` y sin valores por defecto inventados (`95` / `2`).  
 *Nota sobre `qa-implementacion`:* Se limpiaron las menciones fijas a herramientas de ejemplo en `SKILL.md`, se normalizó `intent` a `PARTIAL` / `MEDIUM` y se añadieron notas operativas de causa y revisión de vecinos sin alterar la ecuación de conciliación (`N = M + X`) ni la regla binaria de `listo_para_ejecucion`.
 
-El cierre del 21/12 cubre ese núcleo. El resto del ciclo sigue con los hallazgos de `framework-assessment/`.
+El cierre del 21/12/2026 cubre ese núcleo en la versión del tag. El resto del ciclo sigue con los hallazgos de `framework-assessment/`.
 
 ---
 
@@ -55,7 +59,7 @@ El cierre del 21/12 cubre ese núcleo. El resto del ciclo sigue con los hallazgo
   * `skills/qa-diseno/` — Plan de pruebas, técnicas ISTQB, matriz RTM, gate humano (`Automatizar (HITL)`) y `assets/diseno-schema.json`.
   * `skills/qa-implementacion/` — Traducción a código automatizado, verificación estática, manifiesto de conciliación y `assets/implementacion-schema.json`.
   * `skills/qa-reporte/` — Consolidación de métricas, clasificación de defectos, dictamen determinista (*Go / No-Go*), custodia en Markdown y `assets/reporte-schema.json`.
-* `templates/cycle.config.template.yaml` — plantilla de configuración. Los campos de proyecto quedan en `NOMBRE_DEL_PROYECTO` hasta que se copian a un proyecto. El catálogo de `stack` es `playwright-typescript`, `selenium-java` o `api-rest`; no hay un stack fijado por defecto.
+* `templates/cycle.config.template.yaml` — plantilla de configuración. Los campos de proyecto quedan en `NOMBRE_DEL_PROYECTO` hasta que se copian a un proyecto. El catálogo de `stack` es `playwright-typescript`, `selenium-java` o `api-rest`; no hay un stack fijado por defecto. Incluye los bloques `api` y `security`, con todos sus campos en `"No declarado"`.
 * `Guía General de Orquestación del Ecosistema.md` — guía de orquestación. El orquestador arranca aunque ese archivo no esté en el proyecto.
 * `framework-assessment/` — Evidencia vigente de evaluación (`assessment-summarizer.json` y reportes `skill-quality-report.md`).
 
@@ -76,6 +80,9 @@ python -c "import json,jsonschema; [jsonschema.Draft7Validator.check_schema(json
 1. Crea `.agent/` en la raíz del proyecto.
 2. Copia ahí `agents/`, `skills/`, `rules/AGENTS.md` y, si quieres la guía, `Guía General de Orquestación del Ecosistema.md`.
 3. Copia `templates/cycle.config.template.yaml` a `.agent/cycle.config.yaml` y rellena `name`, `target_url` y `stack` (`playwright-typescript`, `selenium-java` o `api-rest`).
+   - Si el cliente pide validar la API: `api.validation_required: true`, `contract_path` y `contract_format`. `contract_version` es opcional. El stack `api-rest` exige este bloque activo.
+   - Si el cliente pide controles básicos de seguridad: `security.validation_required: true`, `authorized_scope` y `authorized_by`. `auth_scheme` hace falta cuando los casos usan autenticación.
+   - Si falta uno de esos datos obligatorios, `qa-quality-gate` emite `BLOCK` o `HOLD` según su tabla de severidad.
 4. Los artefactos del ciclo (`plan-pruebas.md`, matriz, casos, `state.md`, reportes) se escriben en `docs/qa-cycle/` del proyecto. Este framework no los guarda.
 5. Arranca con el orquestador, por ejemplo: «Ejecuta qa-orchestrator leyendo .agent/cycle.config.yaml sobre esta historia de usuario».
 
@@ -85,6 +92,6 @@ Si falta `cycle.config.yaml` o un campo obligatorio, el orquestador se detiene y
 
 ## 6. Evolución Post-Evaluación (Roadmap)
 
-Las siguientes prácticas se mantienen fuera del alcance congelado del 21/12 para no introducir ruido en los esquemas actuales:
+Las siguientes prácticas se mantienen fuera del alcance de la evaluación del 11/01/2027 para no introducir ruido en los esquemas actuales:
 * Mutación controlada de un bug de regla de negocio en rama descartable para validar sensibilidad de la suite.
 * Extensión de reglas de conflicto de oráculos hacia etapas previas (`qa-analisis`) y auditorías de agentes autónomos.

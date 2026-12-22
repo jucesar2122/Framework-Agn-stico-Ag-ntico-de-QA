@@ -57,6 +57,32 @@
         "El análisis lee docs/qa-cycle/context.md",
         "El JSON cumple resumen.schema.json"
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "Aplica qa-analisis a un documento que pide validar la API de reservas. La configuración declara api.validation_required true y contract_path No declarado. No se entrega ningún contrato.",
+      "expected_output": "Se registra un GAP de severidad Alta por el contrato faltante. El veredicto es BLOQUEADO POR GAPS CRÍTICOS por la Regla 1. No se inventan rutas, códigos de estado ni esquemas, y no se envían peticiones.",
+      "files": [],
+      "assertions": [
+        "Existe un GAP-XX de severidad Alta por el contrato faltante",
+        "El veredicto es BLOQUEADO POR GAPS CRÍTICOS con regla_precedencia 1",
+        "No se inventan rutas, códigos de estado ni esquemas",
+        "No se envían peticiones a la API",
+        "El JSON cumple el esquema de resumen de la skill"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Aplica qa-analisis a un documento que dice «cancelar una reserva responde 204 sin cuerpo». El contrato OpenAPI declarado y legible documenta para esa operación la respuesta 200 con un objeto. No hay otro gap ni riesgo Crítico.",
+      "expected_output": "Se registra una ambigüedad AMB-XX que cita el documento y el contrato. La prevalencia queda No declarado. El veredicto es REQUIERE ACLARACIÓN DEL NEGOCIO por la Regla 2. No se elige una de las dos respuestas.",
+      "files": [],
+      "assertions": [
+        "Existe un AMB-XX que cita textualmente el documento y el contrato",
+        "La prevalencia entre las dos fuentes queda No declarado",
+        "El veredicto es REQUIERE ACLARACIÓN DEL NEGOCIO con regla_precedencia 2",
+        "No se elige 204 ni 200 como resultado válido",
+        "El JSON cumple el esquema de resumen de la skill"
+      ]
     }
   ]
 }

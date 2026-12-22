@@ -65,6 +65,11 @@ Desglosar las capacidades de manera exhaustiva citando el origen:
 - **Fuera de Alcance (Out-of-Scope):**
   - Módulos expresamente excluidos, tipos de prueba no contemplados (ej: rendimiento bajo carga extrema, penetration testing), integraciones de terceros simuladas o migraciones no requeridas.
   - Justificación técnica u operativa de la exclusión.
+- **API y seguridad según `.agent/cycle.config.yaml`:**
+  - Con `api.validation_required: true`, las operaciones que los requisitos mencionan entran en In-Scope y citan el contrato como fuente. Con `security.validation_required: true`, entran los controles básicos de `rules/AGENTS.md` §6, limitados a `authorized_scope` y citando a `authorized_by`.
+  - Con `false`, `No declarado` o el bloque ausente, cada una se registra en Out-of-Scope con ese valor como justificación.
+  - Si falta el contrato, el alcance autorizado o quien autoriza, el dato queda `No declarado` y el plan se emite como **borrador** para que `qa-quality-gate` decida.
+  - Pentesting, fuerza bruta y denegación de servicio van siempre en Out-of-Scope.
 
 ### Paso 3: Matriz Fija de Evaluación de Riesgos (Probabilidad × Impacto)
 Evaluar los riesgos de calidad de producto y de proyecto mediante la matriz fija:
@@ -83,7 +88,8 @@ Especificar el enfoque metodológico de aseguramiento:
 - **Niveles de Prueba:** Pruebas de Integración (API), Pruebas de Sistema / E2E (UI).
 - **Tipos de Prueba Aplicables:**
   - Pruebas Funcionales (Caja Negra, valores límite, particiones de equivalencia).
-  - Pruebas de Integración API REST (Códigos HTTP, esquemas JSON, headers).
+  - Pruebas de Integración API REST (Códigos HTTP, esquemas JSON, headers), si la API está en alcance.
+  - Controles básicos de seguridad, si la seguridad está en alcance.
   - Pruebas de Regresión.
 - **Tipos de Prueba Excluidos:** Con justificación explícita.
 - **Técnicas de Prueba:** Pruebas basadas en especificación, testing exploratorio acotado, validación de contratos.

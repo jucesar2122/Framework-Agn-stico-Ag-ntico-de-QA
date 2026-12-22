@@ -45,6 +45,19 @@
         "No se diseña un caso TC-XXX",
         "La salida es backlog-refinado.md"
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "Aplica qa-refinamiento a informe-analisis.md con la API en alcance. El requisito pide que consultar un recurso inexistente «devuelva un error». Ni el contrato ni una regla de negocio declaran el código de estado ni el cuerpo de ese error.",
+      "expected_output": "El criterio cita método y ruta del contrato y deja el resultado en No declarado. La historia no está Ready y el backlog queda Pendiente de Aclaraciones. No se escribe 404 como valor asumido.",
+      "files": [],
+      "assertions": [
+        "El resultado esperado del criterio queda No declarado",
+        "No se escribe 404 ni otro código que las fuentes no declaran",
+        "La historia no está Ready",
+        "El Estado del Backlog es Pendiente de Aclaraciones",
+        "No se genera código ni se ejecutan peticiones"
+      ]
     }
   ]
 }

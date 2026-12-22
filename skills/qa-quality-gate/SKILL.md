@@ -33,6 +33,7 @@ Tu misión es actuar como compuerta de control entre las etapas previas (`qa-ana
 
 ### Paso 1: Ingestión y Verificación de Entradas
 - Revisa los artefactos disponibles (por ejemplo, salida de `qa-refinamiento` / `backlog-refinado.md`, plan de pruebas o análisis previo) y el contexto del proyecto (`docs/qa-cycle/context.md` o similar).
+- Lee `project.stack` y los bloques `api` y `security` de `.agent/cycle.config.yaml`, si el archivo fue provisto. Un bloque o un campo ausente equivale a `"No declarado"`.
 - Si algún documento fuente o dato obligatorio no está presente, regístralo explícitamente como `"No declarado"` y evalúa su impacto en la compuerta.
 - **Condición de parada total:** si no existe ningún artefacto fuente utilizable (ninguno, o todos vacíos o ilegibles), no hay insumo que auditar: no inventes contenido; el Paso 4 emitirá `BLOCK` (Precedencia 1, `accion_flujo: "DETENER_Y_ESPERAR"`) y el flujo queda detenido hasta que se aporten artefactos.
 
@@ -43,6 +44,7 @@ Verifica cada ítem o requisito candidato a diseño contra los siguientes contro
 3. **Criterios de aceptación falsables:** ausencia de términos vagos no medibles sin criterio objetivo (por ejemplo, *"rápido"*, *"fácil"*, *"amigable"*, *"adecuado"*).
 4. **Riesgos y dependencias:** identificación de dependencias externas o bloqueos técnicos/funcionales abiertos.
 5. **Criterio vs. observación (Regla de Oro):** validación contra reglas de negocio y criterios de aceptación declarados previamente; si el análisis solo pide «Documentar el comportamiento observado» sin regla de negocio que lo respalde, falta una decisión → regístralo como hallazgo `QG-XX` con estado `"No declarado"` (Precedencia 2: se detiene/pausa hasta la aclaración).
+6. **Contrato de API y seguridad:** compara los bloques `api` y `security` con los requisitos y con el contrato, y aplica la tabla de severidad fija del Paso 3.
 
 ### Paso 3: Clasificación de Hallazgos de Compuerta (`QG-XX`)
 - Asigna un identificador único (`QG-01`, `QG-02`, etc.) a cada incumplimiento, vacío o contradicción detectada.
@@ -52,11 +54,28 @@ Verifica cada ítem o requisito candidato a diseño contra los siguientes contro
   2. `Alta` — control crítico del `DoR` incumplido con acción requerida distinta de `"Ninguna"`: trazabilidad `GAP-XX/AMB-XX/RIE-XX/RES-XX` ausente, bloqueo técnico/funcional abierto sin responsable, criterios presentes pero no falsables en un requisito clave. → Precedencia 2.
   3. `Media` — vacío o ambigüedad con acción requerida distinta de `"Ninguna"`: dato `"No declarado"` con impacto acotado en un campo no crítico del diseño, término vago sin criterio medible en un ítem no esencial. → Precedencia 2.
   4. `Baja` — defecto menor cuya acción requerida es `"Ninguna"`: inconsistencias de formato o documentales que no alteran comportamiento ni verificación. → no altera la precedencia; solo se registra.
+- **Severidad fija para `api` y `security`.** Estas filas prevalecen sobre la rúbrica general. Se registra un hallazgo por cada fila que se cumpla:
+
+  | Situación | Severidad | Dictamen |
+  | :--- | :---: | :---: |
+  | `api.validation_required: true` y `contract_path` o `contract_format` está `"No declarado"`, fuera de catálogo, o el contrato no se puede leer | `Bloqueante` | `BLOCK` |
+  | `security.validation_required: true` y `authorized_scope` o `authorized_by` está `"No declarado"` | `Bloqueante` | `BLOCK` |
+  | El documento funcional y el contrato fijan resultados incompatibles, sin prevalencia documentada | `Bloqueante` | `BLOCK` |
+  | `project.stack: api-rest` con `api.validation_required: false` | `Bloqueante` | `BLOCK` |
+  | `project.stack: api-rest` con `api.validation_required` `"No declarado"` | `Alta` | `HOLD` |
+  | Un requisito pide validar la API o la seguridad y su `validation_required` es `false`, `"No declarado"` o un valor fuera de catálogo | `Alta` | `HOLD` |
+  | Discrepancia entre versiones declaradas: `contract_version` y `info.version` del contrato tienen valor y son distintas | `Alta` | `HOLD` |
+  | Un requisito de API o seguridad dentro del alcance no tiene resultado esperado en el contrato ni en una regla de negocio | `Alta` | `HOLD` |
+  | Un requisito de seguridad dentro del alcance necesita autenticación y `auth_scheme` está `"No declarado"` | `Alta` | `HOLD` |
+
+  - **Sin hallazgo:** `contract_version` o `info.version` en `"No declarado"` (sin dos versiones declaradas no hay discrepancia), y `validation_required` en `false` o `"No declarado"` cuando ningún requisito pide esa validación. Se anota en la Justificación, no exige tratamiento explícito seguro y no altera la precedencia.
+  - **Cuándo un requisito la pide:** cuando nombra un endpoint, un contrato o un control de seguridad como objeto de prueba. Un criterio funcional de login, como el rechazo de una contraseña incorrecta en pantalla, sigue siendo funcional.
+  - **Contrato por URL:** si la herramienta no puede leer la URL, el contrato cuenta como ilegible y la acción requerida es aportar una copia local en el proyecto.
 - **Mapeo severidad → precedencia:** `Bloqueante` ⇒ 1 (`BLOCK`); `Alta` o `Media` abiertos ⇒ 2 (`HOLD`); solo `Baja` (acción `"Ninguna"`) ⇒ candidato a 3 (`PASS`).
 
 ### Paso 4: Cálculo del Dictamen por Precedencia Fija
 Aplica las reglas de precedencia en orden estricto (la primera que aplique define el veredicto); la severidad se asigna con la rúbrica del Paso 3:
-1. **Precedencia 1 — `BLOCK` (Detener y esperar):** existe al menos un hallazgo de severidad `Bloqueante` según la rúbrica del Paso 3 (ausencia total de criterios de aceptación falsables en el ítem, contradicción funcional grave entre fuentes, falta crítica que impide verificar, o ausencia total de artefactos fuente utilizables). -> `habilita_diseno: false`, `accion_flujo: "DETENER_Y_ESPERAR"`.
+1. **Precedencia 1 — `BLOCK` (Detener y esperar):** existe al menos un hallazgo de severidad `Bloqueante` según la rúbrica del Paso 3 (ausencia total de criterios de aceptación falsables en el ítem, contradicción funcional grave entre fuentes, falta crítica que impide verificar, ausencia total de artefactos fuente utilizables, o una fila `Bloqueante` de la tabla de `api` y `security`). -> `habilita_diseno: false`, `accion_flujo: "DETENER_Y_ESPERAR"`.
 2. **Precedencia 2 — `HOLD` (Pausar y esperar aclaración):** ningún hallazgo `Bloqueante`, pero existen hallazgos `Alta` o `Media` abiertos (vacíos `"No declarado"`, ambigüedades o puntos del `DoR` incompletos con acción requerida distinta de `"Ninguna"`) que requieren aclaración o resolución previa para evitar diseñar sobre supuestos. -> `habilita_diseno: false`, `accion_flujo: "PAUSAR_Y_ESPERAR"`.
 3. **Precedencia 3 — `PASS` (Habilitar pase a `qa-diseno`):** todos los controles críticos de `DoR` y trazabilidad están satisfechos, no hay bloqueos abiertos y todo dato marcado como `"No declarado"` cuenta con **tratamiento explícito seguro**: una decisión registrada por escrito en el artefacto fuente o en su registro de decisiones anexo, hecha por el responsable del requisito (PO o analista), que nombre el dato ausente, diga cómo se maneja y señale cómo se verifica; `qa-quality-gate` solo la acepta si esos tres elementos están presentes y son verificables. Sin ese registro, el dato queda en Precedencia 2. -> `habilita_diseno: true`, `accion_flujo: "HABILITAR_DISENO"`.
 

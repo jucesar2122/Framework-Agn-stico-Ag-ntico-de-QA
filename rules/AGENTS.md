@@ -39,3 +39,12 @@ Estas reglas rigen para todos los agentes y subagentes del ciclo QA al operar so
 4. **Trazabilidad de pruebas silenciadas:**
    - Toda prueba silenciada o marcada como fallo esperado (`test.skip`, `test.fixme`, `test.fail`) **debe salir con un ticket formal (`DEF-XX`) y su causa raíz documentada**. Prohibido silenciar pruebas sin ticket. Ese ticket no autoriza a reportar la corrida como verde.
 
+## 6. Contrato de API y Controles Básicos de Seguridad
+- **Activación:** el proyecto los pide en los bloques `api` y `security` de `.agent/cycle.config.yaml`. Un bloque o un campo ausente equivale a `"No declarado"`. Con `validation_required` en `false` o `"No declarado"` y sin un requisito que los pida, quedan fuera de alcance, se anota y el ciclo de UI continúa.
+- **Datos obligatorios:** `api.validation_required: true` exige `contract_path` legible y `contract_format`. `security.validation_required: true` exige `authorized_scope` y `authorized_by`. `project.stack: api-rest` exige `api.validation_required: true`. La severidad de cada incumplimiento y su efecto (`BLOCK` o `HOLD`) están en la tabla de `api` y `security` de `qa-quality-gate`, Paso 3.
+- **El contrato es una fuente de oráculo:** el resultado esperado sale del contrato o de una regla de negocio. Si ninguno lo declara, queda `"No declarado"`. Si el contrato contradice al documento funcional, aplica el conflicto de oráculos de §4. La respuesta observada en el sistema no define el valor esperado.
+- **Un código 200 no cierra un caso de API:** se comprueban también el `content-type`, el cuerpo, los tipos, los campos obligatorios y los enums que el contrato declara.
+- **Controles de seguridad dentro del alcance:** acceso sin credenciales, credencial inválida o vencida, acceso a recursos de otro usuario, entrada malformada, datos sensibles en respuestas o errores y secretos escritos en el código. Solo se prueban en el entorno y las rutas de `authorized_scope`.
+- **Fuera del alcance del framework:** pentesting, fuerza bruta y denegación de servicio.
+- **Agnosticismo:** el contrato, las URLs, los recursos y los casos viven en el proyecto. Los datos de prueba se crean en cada caso; no se usan identificadores fijos de un entorno compartido.
+

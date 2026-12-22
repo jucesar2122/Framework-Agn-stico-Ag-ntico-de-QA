@@ -59,6 +59,20 @@
         "El resumen cita Modulo Beta",
         "No se copia el contexto de otro producto"
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "Aplica qa-contexto sobre un proyecto cuyo .agent/cycle.config.yaml declara api.validation_required true y api.contract_path contratos/api.yaml. Ese archivo no existe en el repositorio. contract_format, contract_version y el bloque security no están declarados.",
+      "expected_output": "La sección ## Contratos cita la ruta contratos/api.yaml y deja formato, versión y contenido en No declarado. El bloque security queda No declarado. No se inventan operaciones, versión ni esquema, y no se modifica cycle.config.yaml.",
+      "files": [],
+      "assertions": [
+        "## Contratos cita la ruta contratos/api.yaml tal como está declarada",
+        "El formato y la versión del contrato quedan No declarado",
+        "El bloque security queda No declarado",
+        "No se inventan operaciones, respuestas ni esquemas",
+        "No se modifica .agent/cycle.config.yaml",
+        "El Markdown conserva las siete secciones en el orden de la skill"
+      ]
     }
   ]
 }

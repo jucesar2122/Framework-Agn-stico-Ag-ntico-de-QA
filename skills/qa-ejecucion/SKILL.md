@@ -63,10 +63,14 @@ Este skill es **totalmente agnóstico al runner y al entorno**: define una metod
 3. Registrar metadatos: fecha y hora de inicio (`AAAA-MM-DD HH:mm:ss`), perfil solicitado, entorno y versión del sistema.
 4. **Comprobar la declaración del entorno (condición de parada):** verificar que `BASE_URL` y las credenciales estén declaradas en la configuración o variables de entorno. Si no lo están → **no ejecutar nada**: marcar `Entorno de Pruebas: No declarado` en el informe y cerrar con `listo_para_reporte: false` y `no_listo_motivo` indicando que el entorno no está declarado (guardrail 3).
 5. **Verificar las entradas obligatorias (condición de parada):** si `manifest.md` no existe, o la suite no contiene archivos ejecutables para el perfil solicitado → **no ejecutar la corrida** y cerrar con `listo_para_reporte: false` y `no_listo_motivo` describiendo la entrada faltante.
+6. **Comprobar contrato y autorización por etiqueta (condición de parada parcial):**
+   - Casos `@api` con `api.validation_required: true`: el contrato de `api.contract_path` debe poder leerse.
+   - Casos `@security`: `security.validation_required` debe ser `true`, `authorized_by` debe estar declarado y `BASE_URL` con la ruta del caso debe estar dentro de `authorized_scope`.
+   - Si una comprobación falla, no se disparan los casos de esa etiqueta: se registran como `SKIPPED`, el resto del perfil corre y la etapa cierra con `listo_para_reporte: false` y `no_listo_motivo` nombrando el dato faltante.
 
 ### Paso 2: Selección y Parametrización del Runner
 - Configurar el comando o llamada del runner con flags específicos:
-  - Filtrado por tags: `@smoke`, `@regression`, `@api`.
+  - Filtrado por tags: `@smoke`, `@regression`, `@api`, `@security`.
   - Configuración de concurrency / workers según CPU y aislamiento de datos.
   - Activación de recolección de trazas en caso de fallo (`trace: retain-on-failure`).
 
@@ -86,6 +90,8 @@ Para cada caso de prueba ejecutado (`TC-XXX`), clasificar su resultado bajo cate
 - `FAILED`: Fallido de manera consistente (el runner captura mensaje de error, selector fallido y screenshot durante la corrida; el Paso 5 solo los empaqueta).
 - `FLAKY`: Falló en el primer intento pero pasó en el reintento (se etiqueta explícitamente para análisis).
 - `SKIPPED`: Omitido deliberadamente por precondición o tag de exclusión.
+
+Una respuesta de API que difiere del contrato es `FAILED`, aunque el código de estado sea `200`. El contrato y la aserción no se ajustan a la respuesta. En `error_mensaje` y en los logs se omiten tokens, contraseñas y datos personales.
 
 ### Paso 5: Recolección y Empaquetado de Evidencias
 - Organizar los artefactos de depuración en la estructura de salida:

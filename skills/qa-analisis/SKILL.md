@@ -41,6 +41,7 @@ Tu propósito en la **Etapa 1 del ciclo de vida de QA** es someter cualquier esp
 2. **Contexto del Proyecto (`docs/qa-cycle/context.md`):** Archivo opcional que detalla el dominio de negocio, actores, vocabulario y arquitectura. Lo genera `qa-contexto`. Si el archivo no existe o no se proporciona, se registra explícitamente en el reporte como `No declarado`.
 3. **Fuente Visual / Backend (Opcional - Modo Lectura):** URLs de la aplicación, capturas, wireframes o Swagger/OpenAPI para verificación pasiva.
 4. **Referencias Transversales (Opcional):** `rules/AGENTS.md` §5, resuelto desde la raíz del framework (`../../rules/AGENTS.md`). Si no existe o no se proporciona, se aplican las Reglas de Oro declaradas en este skill y el análisis continúa sin detenerse.
+5. **Bloques `api` y `security` de `.agent/cycle.config.yaml` (Opcional):** declaran si el proyecto pide validar la API o los controles básicos de seguridad, y dónde está el contrato. Un bloque ausente equivale a `No declarado`.
 
 ---
 
@@ -61,6 +62,7 @@ Tu propósito en la **Etapa 1 del ciclo de vida de QA** es someter cualquier esp
    - Si existe y es legible: Extraer actores, negocio, reglas de negocio, criterios de aceptación y términos clave; en el JSON se registra `contexto_disponible: true`.
    - Si NO existe, está vacío o no es legible: Asignar formalmente el valor `No declarado` en el informe y registrar `contexto_disponible: false` en el JSON.
 3. Identificar la fuente visual/técnica de referencia si fue provista (inspección pasiva). La inspección de UI/Swagger se realiza únicamente después de extraer, en el punto 2 de este Paso, las reglas de negocio y criterios de aceptación (Regla de Oro «Planner»).
+   - **Contrato de API:** con `api.validation_required: true`, leer del contrato, para cada operación que el requisito menciona, el método, la ruta, los parámetros (`path`, `query`, `header`, cuerpo), las respuestas documentadas y el esquema. Es lectura estática: no se envían peticiones.
 4. Inicializar los metadatos del análisis: fecha actual (`AAAA-MM-DD`), nombre del módulo, versión y estado del requerimiento.
 
 ### Paso 2: Detección y Clasificación de Gaps (Brechas Funcionales)
@@ -72,11 +74,16 @@ Comparar los requerimientos —extraídos en el Paso 1 junto con sus reglas de n
   - **Media:** Faltan flujos alternativos, reglas de negocio secundarias o mensajes de error específicos.
   - **Baja:** Omisión de ayudas visuales secundarias o detalles cosméticos no bloqueantes.
 - Registrar obligatoriamente la **Evidencia** (sección del documento donde debería figurar o pantalla/endpoint donde se evidencia la ausencia).
+- **Severidad fija para `api` y `security`:**
+  - **Alta:** `api.validation_required: true` sin contrato legible o sin `contract_format`; `security.validation_required: true` sin `authorized_scope` o sin `authorized_by`.
+  - **Media:** respuesta, código de estado o `auth_scheme` que el requisito necesita y que ni el contrato ni una regla de negocio declaran; requisito que pide validar la API o la seguridad sin que la configuración lo active.
+  - **Sin gap:** `contract_version` `No declarado`, o bloques sin activar cuando ningún requisito los pide.
 
 ### Paso 3: Identificación de Ambigüedades y Contradicciones
 Escanear exhaustivamente el texto en busca de términos relativos o conflictos internos:
 - Identificar adjetivos vagos: *"rápido"*, *"apropiado"*, *"intuitivo"*, *"según corresponda"*, *"datos válidos"*.
 - Detectar discrepancias directas entre dos párrafos del documento o entre el texto y la UI real observada.
+- Detectar discrepancias entre el documento funcional y el contrato de API, o entre `contract_version` y `info.version` del contrato. Se citan las dos fuentes y no se elige una: la prevalencia queda `No declarado` y la resuelve `qa-quality-gate`.
 - Asignar ID secuencial único: `AMB-01`, `AMB-02`, etc.
 - Registrar obligatoriamente:
   - **Cita Textual Exacta.**

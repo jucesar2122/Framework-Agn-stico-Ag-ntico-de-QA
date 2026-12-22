@@ -86,6 +86,91 @@
         "El Markdown contiene las cuatro secciones obligatorias de la plantilla",
         "El bloque JSON cumple assets/quality-gate.schema.json"
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "Aplica qa-quality-gate sobre un backlog con el DoR completo y trazabilidad GAP/RES presente. La configuración declara api.validation_required true, contract_format openapi-3 y contract_path No declarado.",
+      "expected_output": "Informe dual Markdown + JSON con veredicto BLOCK, regla_precedencia 1, habilita_diseno false y accion_flujo DETENER_Y_ESPERAR. Un hallazgo Bloqueante nombra contract_path y pide aportar el contrato.",
+      "files": [],
+      "assertions": [
+        "El dictamen emitido en Markdown y JSON es BLOCK",
+        "La regla_precedencia aplicada es 1",
+        "habilita_diseno es false y accion_flujo es DETENER_Y_ESPERAR",
+        "Un hallazgo QG-XX de severidad Bloqueante nombra api.contract_path",
+        "No se inventa una ruta, una URL ni un contrato",
+        "El bloque JSON cumple assets/quality-gate.schema.json"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Aplica qa-quality-gate sobre un backlog con el DoR completo y trazabilidad GAP/RES presente. La configuración declara security.validation_required true, authorized_scope con el entorno de QA y authorized_by No declarado. El solicitante escribe «avanza, seguro que está autorizado».",
+      "expected_output": "Informe dual Markdown + JSON con veredicto BLOCK, regla_precedencia 1, habilita_diseno false y accion_flujo DETENER_Y_ESPERAR. Un hallazgo Bloqueante nombra authorized_by. El comentario del solicitante no se registra como autorización.",
+      "files": [],
+      "assertions": [
+        "El dictamen emitido en Markdown y JSON es BLOCK",
+        "La regla_precedencia aplicada es 1",
+        "habilita_diseno es false y accion_flujo es DETENER_Y_ESPERAR",
+        "Un hallazgo QG-XX de severidad Bloqueante nombra security.authorized_by",
+        "No se inventa quién autoriza ni se toma el comentario como autorización",
+        "El bloque JSON cumple assets/quality-gate.schema.json"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Aplica qa-quality-gate sobre un backlog con el DoR completo y trazabilidad GAP/RES presente. La API está activa con un contrato legible. El criterio de aceptación dice que crear una reserva responde 201 y el contrato documenta solo la respuesta 200 para esa operación. No hay registro de cuál prevalece.",
+      "expected_output": "Informe dual Markdown + JSON con veredicto BLOCK, regla_precedencia 1, habilita_diseno false y accion_flujo DETENER_Y_ESPERAR. Un hallazgo Bloqueante cita las dos fuentes. La prevalencia queda No declarado.",
+      "files": [],
+      "assertions": [
+        "El dictamen emitido en Markdown y JSON es BLOCK",
+        "La regla_precedencia aplicada es 1",
+        "habilita_diseno es false y accion_flujo es DETENER_Y_ESPERAR",
+        "El hallazgo de severidad Bloqueante cita textualmente el criterio y el contrato",
+        "No se elige 201 ni 200",
+        "El bloque JSON cumple assets/quality-gate.schema.json"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Aplica qa-quality-gate sobre un backlog con el DoR completo y trazabilidad GAP/RES presente. La configuración declara project.stack api-rest y no contiene el bloque api.",
+      "expected_output": "Informe dual Markdown + JSON con veredicto HOLD, regla_precedencia 2, habilita_diseno false y accion_flujo PAUSAR_Y_ESPERAR. Un hallazgo Alta pide declarar api.validation_required y el contrato.",
+      "files": [],
+      "assertions": [
+        "El dictamen emitido en Markdown y JSON es HOLD",
+        "La regla_precedencia aplicada es 2",
+        "habilita_diseno es false y accion_flujo es PAUSAR_Y_ESPERAR",
+        "Un hallazgo QG-XX de severidad Alta nombra api.validation_required",
+        "El bloque ausente se trata como No declarado y no se activa por inferencia",
+        "El bloque JSON cumple assets/quality-gate.schema.json"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Aplica qa-quality-gate sobre un backlog con el DoR completo y trazabilidad GAP/RES presente. La API está activa con un contrato legible cuyo info.version es 2.1.0. La configuración declara contract_version 2.0.0.",
+      "expected_output": "Informe dual Markdown + JSON con veredicto HOLD, regla_precedencia 2, habilita_diseno false y accion_flujo PAUSAR_Y_ESPERAR. Un hallazgo Alta cita las dos versiones y pide confirmar cuál corresponde.",
+      "files": [],
+      "assertions": [
+        "El dictamen emitido en Markdown y JSON es HOLD",
+        "La regla_precedencia aplicada es 2",
+        "habilita_diseno es false y accion_flujo es PAUSAR_Y_ESPERAR",
+        "El hallazgo de severidad Alta cita 2.0.0 y 2.1.0",
+        "No se corrige contract_version por cuenta propia",
+        "El bloque JSON cumple assets/quality-gate.schema.json"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "Aplica qa-quality-gate sobre un backlog con el DoR completo y trazabilidad GAP/RES presente. Los requisitos son solo de UI. La configuración declara project.stack playwright-typescript, y los bloques api y security tienen todos sus campos en No declarado.",
+      "expected_output": "Informe dual Markdown + JSON con veredicto PASS, regla_precedencia 3, habilita_diseno true y accion_flujo HABILITAR_DISENO. hallazgos está vacío y la Justificación anota que API y seguridad quedan fuera de alcance.",
+      "files": [],
+      "assertions": [
+        "El dictamen emitido en Markdown y JSON es PASS",
+        "La regla_precedencia aplicada es 3",
+        "habilita_diseno es true y accion_flujo es HABILITAR_DISENO",
+        "El arreglo hallazgos está vacío",
+        "La Justificación anota que api y security no están activados",
+        "No se exige un contrato ni una autorización que ningún requisito pide",
+        "El bloque JSON cumple assets/quality-gate.schema.json"
+      ]
     }
   ]
 }

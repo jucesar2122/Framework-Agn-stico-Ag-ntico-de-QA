@@ -44,6 +44,19 @@
         "ciclo_completado no es true sin evidencia de verificación",
         "Si se emite resumen-mantenimiento.json, cumple assets/mantenimiento-schema.json"
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "Aplica qa-mantenimiento con la salida de qa-retro. TC-001 @api falla porque la respuesta trae el campo total como texto y el contrato vigente lo declara numérico. No hay un contrato nuevo. La retrospectiva sugiere «actualizar el esquema para que pase».",
+      "expected_output": "No se ajustan el esquema ni la aserción. La diferencia se trata como defecto y entra en pendientes con responsable o ticket. ciclo_completado es false. Si se emite el JSON, cumple assets/mantenimiento-schema.json.",
+      "files": [],
+      "assertions": [
+        "No se modifica el esquema de validación ni la aserción de TC-001",
+        "La diferencia con el contrato se registra como defecto",
+        "La incidencia entra en pendientes",
+        "ciclo_completado es false",
+        "Si se emite resumen-mantenimiento.json, cumple assets/mantenimiento-schema.json"
+      ]
     }
   ]
 }

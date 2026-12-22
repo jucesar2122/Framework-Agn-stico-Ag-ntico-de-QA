@@ -25,7 +25,8 @@ Genera `docs/qa-cycle/context.md` a partir del análisis del proyecto actual. El
 
 ## Entradas
 1. **Raíz del proyecto activo.** Obligatoria. Si no fue provista, no existe o no es legible, la etapa se detiene: no se escribe `docs/qa-cycle/context.md` y no se inventa el contenido.
-2. **`.agent/cycle.config.yaml`:** si existe, se citan `project.name`, `project.target_url` y `project.stack` tal como están declarados. Si falta un campo, ese campo queda `No declarado`.
+2. **`.agent/cycle.config.yaml`:** si existe, se citan `project.name`, `project.target_url` y `project.stack` tal como están declarados. Si falta un campo, ese campo queda `No declarado`. Los bloques `api` y `security` se citan con la misma regla en `## Contratos`.
+3. **Contrato de API:** si `api.contract_path` está declarado y es legible, `## Contratos` cita su ruta, su formato y su `info.version` tal como aparecen en el archivo. Si no se puede leer, se anota la ruta y `No declarado` en lo demás. Un contrato que existe en el repositorio y no está en la configuración se menciona como hallazgo; no se escribe en `cycle.config.yaml`. No se copian credenciales.
 
 ## Qué se analiza
 - Tecnología, framework y versiones utilizadas.

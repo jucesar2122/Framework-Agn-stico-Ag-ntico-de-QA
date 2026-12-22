@@ -37,6 +37,7 @@ Este skill es **completamente agnóstico a la tecnología y al dominio**: establ
 1. **Documento de Diseño de Pruebas:** Salida formal de la Etapa 3 (`estrategia-pruebas.md`, `casos-de-prueba.md` o matriz RTM con IDs `TC-XXX`). En el ciclo, esos archivos se leen desde `docs/qa-cycle/`. Si existe `docs/qa-cycle/resumen-diseno.json` y `listo_para_implementacion` es `false`, la etapa se detiene en el Paso 1 y no escribe código.
 2. **Definición de Arquitectura / Stack del Proyecto:** Stack declarado en `cycle.config.yaml` o en la solicitud (`origen_stack = entrada`). Si no viene declarado, se detecta con las señales del Paso 1 (`origen_stack = repositorio`). No hay un estándar corporativo que se pueda asumir: si no hay declaración ni una sola señal, la etapa se detiene.
 3. **Especificación de Datos de Prueba (TDM):** Modelos de datos y esquemas de payload previstos en el diseño.
+4. **Contrato de API:** el archivo o la URL de `api.contract_path`. Obligatorio solo si la RTM contiene casos `@api`.
 
 ---
 
@@ -67,7 +68,7 @@ Este skill es **completamente agnóstico a la tecnología y al dominio**: establ
    - Clientes API: `src/api/` si existe; si no, se crea `src/api/`.
    - Fixtures: `src/fixtures/` si existe. Si no existe, y existe `src/support/`, se usa `src/support/`. Si tampoco existe y sí existe `support/`, se usa `support/`. Si no existe ninguna, se crea `src/fixtures/`. Si `src/support/` y `support/` existen a la vez, se usa solo `src/support/`.
    - Specs: `tests/` si existe. Si no existe y sí existe `specs/`, se usa `specs/`. Si no existe ninguna, se crea `tests/`.
-5. **Condición de parada (fail-fast):** si la RTM o los casos de prueba no existen, si no hay ningún `TC-XXX`, si algún ID no sigue `^TC-\d{3}$`, si el stack queda sin resolver por la regla del punto 3, o si no se puede crear el directorio que falta, **se detiene la etapa aquí**. Se informa el prerequisito faltante y no se avanza a los Pasos 2-6 ni se emite `manifest.md` ni `resumen-implementacion.json`.
+5. **Condición de parada (fail-fast):** si la RTM o los casos de prueba no existen, si no hay ningún `TC-XXX`, si algún ID no sigue `^TC-\d{3}$`, si el stack queda sin resolver por la regla del punto 3, si `api.validation_required` es `true`, la RTM contiene casos `@api` y el contrato no se puede leer, o si no se puede crear el directorio que falta, **se detiene la etapa aquí**. Se informa el prerequisito faltante y no se avanza a los Pasos 2-6 ni se emite `manifest.md` ni `resumen-implementacion.json`.
 
 ### Paso 2: Construcción de Capa de Abstracción de UI / API (POM & Clients)
 - Crear o actualizar las clases Page Object o Clientes de API:
@@ -80,6 +81,8 @@ Este skill es **completamente agnóstico a la tecnología y al dominio**: establ
   - Estructura `describe` / `test` o anotaciones `@Test` unívocas.
   - Cada prueba debe declarar en sus tags o metadatos su ID de trazabilidad: `@TC-001`, `@TC-002`.
   - Aplicar el patrón **Arrange-Act-Assert (AAA)** de forma nítida.
+  - **Casos `@api`:** la prueba comprueba el código de estado, el `content-type` y el cuerpo contra el esquema del contrato del proyecto. El esquema se lee del contrato; no se reescribe a partir de una respuesta observada.
+  - **Casos `@security`:** se implementan solo los que están en la RTM. Las credenciales llegan por variables de entorno. Si el caso necesita autenticación y `auth_scheme` está `No declarado`, cuenta en `datos_obligatorios_no_declarados`.
 
 ### Paso 4: Configuración de Fixtures, Hooks y Gestión de Datos
 - Implementar hooks de configuración (`beforeEach`, `afterEach`):

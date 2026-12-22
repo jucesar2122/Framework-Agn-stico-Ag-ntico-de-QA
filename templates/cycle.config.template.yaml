@@ -11,6 +11,22 @@ project:
   test_dir: tests/e2e
   pages_dir: src/pages
 
+# Contrato de API. Con validation_required en true, contract_path y contract_format son obligatorios.
+# El contrato vive en el proyecto, nunca en el framework.
+api:
+  validation_required: "No declarado" # true | false | No declarado
+  contract_path: "No declarado"       # ruta local o URL del OpenAPI del proyecto
+  contract_format: "No declarado"     # openapi-3 | swagger-2 | No declarado
+  contract_version: "No declarado"    # info.version del contrato, si se cita
+
+# Controles básicos de seguridad QA. Con validation_required en true, authorized_scope y authorized_by son obligatorios.
+# Las credenciales van en variables de entorno, nunca en este archivo.
+security:
+  validation_required: "No declarado" # true | false | No declarado
+  authorized_scope: "No declarado"    # entorno y rutas con permiso para probar
+  authorized_by: "No declarado"       # quién autoriza
+  auth_scheme: "No declarado"         # esquema declarado en el contrato o documento
+
 pipeline:
   - id: contexto
     skill: qa-contexto

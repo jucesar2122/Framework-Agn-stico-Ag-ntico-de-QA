@@ -85,6 +85,9 @@ Este skill es **completamente agnóstico a la tecnología y al dominio**: garant
 - Si hubo cambios en Swagger/OpenAPI o contratos backend:
   - Actualizar payloads y métodos de los clientes HTTP.
   - Ajustar esquemas JSON de validación.
+  - El ajuste parte de un contrato nuevo publicado por el proyecto. Se anotan en la bitácora la versión anterior y la nueva (`info.version`), o `No declarado` si el contrato no la trae.
+  - Si el contrato nuevo cambia un resultado esperado, el `TC-XXX` vuelve a `qa-diseno` y a su gate humano antes de tocar la aserción. La incidencia entra en `pendientes`.
+  - Si la respuesta difiere del contrato y no hay un contrato nuevo, es un defecto: no se ajusta el esquema ni la aserción.
 
 ### Paso 6: Generación de la Bitácora de Cambios y Resumen JSON
 - Consolidar en `mantenimiento-refactorizacion.md` (redactado desde `assets/mantenimiento-template.md`) el resumen de optimizaciones, tiempo ahorrado estimado y mejoras de estabilidad.

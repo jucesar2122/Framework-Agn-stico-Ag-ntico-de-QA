@@ -52,6 +52,9 @@ Tu propósito en esta etapa es transformar el análisis estático preliminar `in
    - Combina:
      - **Reglas de Negocio / Comportamiento (Business Rules):** Validaciones de campo, formatos, condiciones de error.
      - **Escenarios de Aceptación (Formato Given-When-Then / BDD de alto nivel):** Casos base de éxito y casos de rechazo previstos.
+   - **Criterios de API:** si la API está en alcance, el criterio nombra método, ruta, código de estado y los campos de la respuesta que el contrato declara, y cita la operación de origen. Un código de estado solo no completa el criterio.
+   - **Criterios de seguridad:** si la seguridad está en alcance, el criterio nombra el control, la ruta dentro de `authorized_scope` y el rechazo esperado con su fuente.
+   - Si ni el contrato ni una regla de negocio declaran el resultado, el criterio queda `No declarado` y la historia no está `Ready`. Si las dos fuentes se contradicen, se citan ambas y no se elige una.
 
 5. **Priorización del Backlog (MoSCoW y Valor vs. Complejidad):**
    - Asigna una categoría formal a cada ítem:
@@ -140,6 +143,7 @@ Entrega la salida siguiendo exactamente esta estructura:
 - [ ] Gaps y riesgos del `informe-analisis.md` mitigados o resueltos (trazados en la sección 2).
 - [ ] No existen dependencias técnicas o de negocio bloqueantes sin resolver (dependencias de datos o servicios identificadas).
 - [ ] Se identificaron los datos de prueba requeridos (entidades existentes, credenciales, límites).
+- [ ] Los criterios de API y seguridad citan el contrato o la regla de la que sale su resultado. Si la historia no tiene esos criterios, el ítem se marca con la nota «No aplica».
 - [ ] El backlog está ordenado por prioridad (`Must` → `Should` → `Could` → `Won't`, con desempate por Valor de Negocio descendente y luego por ID) para guiar la matriz de trazabilidad (RTM) de `qa-diseno`.
 
 ---

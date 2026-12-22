@@ -122,6 +122,18 @@
         "El JSON no tiene un campo nuevo para la causa",
         "El JSON cumple assets/implementacion-schema.json"
       ]
+    },
+    {
+      "id": 9,
+      "prompt": "Aplica qa-implementacion con diseño APROBADO y una RTM que contiene TC-001 con etiqueta @api. La configuración declara api.validation_required true y un contract_path que no existe en el proyecto. El solicitante propone deducir el esquema de una respuesta real.",
+      "expected_output": "La etapa se detiene en el Paso 1 e informa el contrato faltante. No se escribe código, manifest.md ni resumen-implementacion.json. No se deduce el esquema de una respuesta.",
+      "files": [],
+      "assertions": [
+        "La etapa se detiene en el Paso 1",
+        "Se informa que el contrato de api.contract_path no se puede leer",
+        "No se escribe código, manifest.md ni resumen-implementacion.json",
+        "No se construye un esquema a partir de una respuesta observada"
+      ]
     }
   ]
 }
