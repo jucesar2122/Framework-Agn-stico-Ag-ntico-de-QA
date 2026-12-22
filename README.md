@@ -101,6 +101,8 @@ Las siguientes prácticas se mantienen fuera del alcance de la evaluación del 1
 
 Validación ejecutada en proyectos aislados fuera de este repositorio para demostrar el comportamiento real del framework (`retries: 0`, cero `sleep()`, cero `force: true` y umbrales faltantes mantenidos en `"No declarado"`).
 
+> **Nota:** los resultados sobre ParaBank son evidencia empírica externa del ciclo de auditoría. Ninguna skill, regla, agente o plantilla del framework depende de ese producto.
+
 | Entorno | Navegador / Dispositivo | Resultado | Pass Rate / Dictamen | Duración | Hallazgos principales |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | **Web (Desktop)** | Chromium | 17 passed, 3 failed, 0 skipped | **85.0% — BLOQUEADO (NO-GO)** | 1.3m | Gates frenaron en `HOLD` y `BLOCK` (`QG-04`) antes de implementar. Oráculo intacto: `TC-013` evidenció defecto real de ParaBank (`$0.00` con `Transfer Complete!`); `TC-009` mostró `#transactionTable` oculta con `No transactions found`; `TC-014` frenó en registro (`Last name is required`). |
